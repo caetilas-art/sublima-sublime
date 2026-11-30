@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sublima Sublime · Camisetas e canecas personalizadas com prévia 3D</title>
+<meta name="description" content="Camisetas e canecas personalizadas com a sua arte, frase ou marca. Simule em 3D, veja o preço na hora e feche o pedido direto no WhatsApp.">
+<meta name="theme-color" content="#1E0F29">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sublima Sublime · Sua ideia vira estampa">
+<meta property="og:description" content="Simule sua camiseta ou caneca em 3D e feche o pedido no WhatsApp.">
+<meta property="og:image" content="assets/img/casal-florescer.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E0F29'/%3E%3Cg stroke='%23FF5A1F' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M32 12v40M12 32h40M18 18l28 28M46 18L18 46'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --roxo:#1E0F29; --roxo-2:#2C1740; --roxo-3:#4A2A66; --lilas:#EDE6F5;
+  --off:#FAF7F2; --off-2:#F3EDE4; --branco:#FFFFFF;
+  --coral:#FF5A1F; --coral-2:#E64A12; --coral-soft:#FFE6DB;
+  --salvia:#10B981; --salvia-2:#2D6A4F; --salvia-soft:#DDF3EA;
+  --tinta:#1E0F29; --texto:#4B4054; --muted:#7D7286; --linha:#E9E1D6;
+  --r-sm:12px; --r:20px; --r-lg:28px; --r-xl:36px;
+  --sh-1:0 1px 2px rgba(30,15,41,.06),0 4px 14px rgba(30,15,41,.06);
+  --sh-2:0 2px 6px rgba(30,15,41,.06),0 18px 40px -12px rgba(30,15,41,.18);
+  --sh-coral:0 10px 26px -8px rgba(255,90,31,.6);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --f-title:"Plus Jakarta Sans",system-ui,sans-serif;
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --header-h:64px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 8px);-webkit-text-size-adjust:100%}
+html.lock{overflow:hidden}
+body{margin:0;background:var(--off);color:var(--texto);font:400 16px/1.55 var(--f-ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:var(--f-title);color:var(--tinta);margin:0;letter-spacing:-.025em;line-height:1.05}
+p{margin:0}
+.wrap{width:100%;max-width:1220px;margin:0 auto;padding:0 16px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:10px}
+
+/* ---------- Botões ---------- */
+.btn{--bg:var(--coral);--fg:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:700 15px/1 var(--f-title);letter-spacing:.005em;text-decoration:none;white-space:nowrap;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s}
+.btn:active{transform:scale(.97)}
+.btn-coral{box-shadow:var(--sh-coral)}
+.btn-coral:hover{background:var(--coral-2)}
+.btn-ghost{--bg:transparent;--fg:currentColor;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn-ghost:hover{--bg:rgba(255,255,255,.08)}
+.btn-dark{--bg:var(--roxo);--fg:#fff}
+.btn-wpp{--bg:#1FAF55;--fg:#fff;box-shadow:0 10px 26px -8px rgba(31,175,85,.6)}
+.btn-wpp:hover{--bg:#179447}
+.btn-block{width:100%}
+.btn svg{width:20px;height:20px;flex:none}
+.magnetic{will-change:transform}
+
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--salvia-soft);color:var(--salvia-2);font:600 12.5px/1 var(--f-ui)}
+
+/* ---------- Header ---------- */
+.topbar{background:var(--coral);color:#fff;font:600 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;overflow:hidden}
+.topbar .track{display:flex;gap:40px;padding:10px 0;width:max-content;animation:marquee 32s linear infinite}
+.topbar span{display:inline-flex;align-items:center;gap:40px}
+.topbar span::after{content:"✳";opacity:.8}
+@keyframes marquee{to{transform:translateX(-50%)}}
+header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--off) 86%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+header.site.scrolled{border-color:var(--linha);box-shadow:0 6px 24px -18px rgba(30,15,41,.4)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:var(--header-h);gap:16px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--tinta)}
+.logo svg{width:34px;height:34px;flex:none;transition:transform .8s var(--ease)}
+.logo:hover svg{transform:rotate(90deg)}
+.logo b{font:800 15px/1.02 var(--f-title);letter-spacing:.06em;text-transform:uppercase}
+.menu{display:none;gap:4px;align-items:center}
+.menu a{padding:10px 14px;border-radius:999px;text-decoration:none;font:600 14px/1 var(--f-ui);color:var(--tinta);transition:background .2s}
+.menu a:hover{background:var(--off-2)}
+.nav-cta{display:none}
+.burger{width:46px;height:46px;border-radius:50%;border:0;background:var(--roxo);display:grid;place-items:center}
+.burger i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;position:relative;transition:transform .3s var(--ease)}
+.burger i::before,.burger i::after{content:"";position:absolute;left:0;width:18px;height:2px;background:#fff;border-radius:2px;transition:transform .3s var(--ease),top .3s}
+.burger i::before{top:-6px}.burger i::after{top:6px}
+.burger[aria-expanded=true] i{background:transparent}
+.burger[aria-expanded=true] i::before{top:0;transform:rotate(45deg)}
+.burger[aria-expanded=true] i::after{top:0;transform:rotate(-45deg)}
+.mnav{position:fixed;inset:calc(var(--header-h) + 34px) 12px auto 12px;z-index:49;background:var(--roxo);border-radius:var(--r-lg);padding:14px;display:grid;gap:4px;box-shadow:var(--sh-2);transform-origin:top right;transform:scale(.92) translateY(-8px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.mnav.open{transform:none;opacity:1;pointer-events:auto}
+.mnav a{color:#fff;text-decoration:none;padding:15px 16px;border-radius:14px;font:700 18px/1 var(--f-title);display:flex;justify-content:space-between}
+.mnav a:hover{background:rgba(255,255,255,.07)}
+.mnav a.btn{justify-content:center;margin-top:6px;font-size:15px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;background:var(--roxo);color:#E7DDF0;border-radius:0 0 var(--r-xl) var(--r-xl);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:620px;height:620px;background:radial-gradient(closest-side,rgba(255,90,31,.38),transparent);z-index:-1;filter:blur(10px);animation:blob 14s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:auto auto -30% -20%;width:560px;height:560px;background:radial-gradient(closest-side,rgba(16,185,129,.22),transparent);z-index:-1}
+@keyframes blob{to{transform:translate(-80px,60px) scale(1.15)}}
+.hero-grid{display:grid;gap:36px;padding-top:40px;padding-bottom:48px}
+.hero h1{color:#fff;font-size:clamp(44px,11.5vw,92px);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:18px 0 18px}
+.hero h1 em{font-style:italic;color:var(--coral);font-weight:800;display:inline-block}
+.hero .lead{font-size:17.5px;max-width:520px;color:#D9CDE5}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-ctas .btn{flex:1 1 220px}
+.hero-ctas .btn-ghost{color:#fff}
+.trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;padding:0;list-style:none}
+.trust li{display:flex;gap:10px;align-items:center;font:600 13.5px/1.25 var(--f-ui);color:#EADFF3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:12px;border-radius:16px}
+.trust svg{width:22px;height:22px;flex:none;color:var(--salvia)}
+.hero-visual{position:relative;min-height:440px}
+.hv-main{position:absolute;inset:0 8% 0 4%;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);transform:rotate(-2deg);background:var(--roxo-2)}
+.hv-main img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.03);transition:transform 1.2s var(--ease)}
+.hero-visual:hover .hv-main img{transform:scale(1.08)}
+.hv-main::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(30,15,41,.75))}
+.hv-caption{position:absolute;left:20px;bottom:18px;z-index:2;color:#fff}
+.hv-caption small{font:700 11px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.hv-caption b{display:block;font:800 22px/1.1 var(--f-title);margin-top:6px}
+.float{position:absolute;z-index:3;background:#fff;color:var(--tinta);border-radius:20px;box-shadow:var(--sh-2);animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-10px)}}
+.f-live{top:18px;right:0;padding:12px 14px;display:flex;align-items:center;gap:10px;font:700 13px/1.15 var(--f-title)}
+.f-live .dot{width:10px;height:10px;border-radius:50%;background:var(--salvia);box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.f-mug{left:-4px;bottom:64px;width:172px;padding:8px;animation-delay:-2s}
+.f-mug img{border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.f-mug p{font:600 12px/1.2 var(--f-ui);padding:8px 4px 2px;color:var(--muted)}
+.f-mug p b{display:block;white-space:nowrap;font:800 15px/1.1 var(--f-title);color:var(--coral)}
+.badge-rot{position:absolute;right:2%;bottom:-6px;z-index:3;width:108px;height:108px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:var(--sh-coral)}
+.badge-rot svg.ring{position:absolute;inset:0;animation:spin 16s linear infinite}
+.badge-rot svg.arrow{width:30px;height:30px;color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Faixa ---------- */
+.ribbon{background:var(--roxo-3);color:#fff;margin:-24px 0 0;padding:38px 0 14px;position:relative;z-index:-1;overflow:hidden}
+.ribbon .track{display:flex;width:max-content;gap:28px;animation:marquee 26s linear infinite;font:800 clamp(22px,5vw,36px)/1 var(--f-title);letter-spacing:-.02em}
+.ribbon .track span{display:inline-flex;gap:28px;align-items:center}
+.ribbon .track span::after{content:"✳";color:var(--coral)}
+
+/* ---------- Seções ---------- */
+section.blk{padding:72px 0}
+.sec-head{display:grid;gap:14px;margin-bottom:30px}
+.sec-head h2{font-size:clamp(36px,8.5vw,64px);font-weight:800}
+.sec-head h2 em{font-style:italic;color:var(--coral)}
+.sec-head.salvia h2 em{color:var(--salvia-2)}
+.sec-head p{max-width:560px;font-size:16.5px}
+.sec-num{font:800 13px/1 var(--f-ui);color:var(--muted);letter-spacing:.12em}
+
+.grid-cards{display:grid;gap:18px}
+.pcard{position:relative;display:flex;flex-direction:column;background:var(--branco);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-1);border:0;padding:0;text-align:left;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.pcard:hover{transform:translateY(-6px);box-shadow:var(--sh-2)}
+.pcard .ph{position:relative;aspect-ratio:6/5;overflow:hidden;background:var(--off-2)}
+.pcard.mug .ph{aspect-ratio:3/2}
+.pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.pcard:hover .ph img{transform:scale(1.06)}
+.pcard .tag{position:absolute;top:14px;left:14px;z-index:2;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);font:700 12px/1 var(--f-ui);color:var(--tinta)}
+.pcard .tag.hot{background:var(--coral);color:#fff}
+.pcard .tag.green{background:var(--salvia-2);color:#fff}
+.pcard .go{position:absolute;right:14px;bottom:14px;z-index:2;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sh-1);transition:transform .5s var(--ease),background .3s}
+.pcard .go svg{width:20px;height:20px;color:var(--tinta);transition:color .3s}
+.pcard:hover .go{background:var(--coral);transform:rotate(45deg)}
+.pcard:hover .go svg{color:#fff}
+.pcard .bd{padding:18px 20px 20px;display:grid;gap:8px}
+.pcard h3{font-size:22px;font-weight:800}
+.pcard .desc{font-size:14.5px;color:var(--texto)}
+.pcard .meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.price small{display:block;font:500 12px/1 var(--f-ui);color:var(--muted);margin-bottom:4px}
+.price b{font:800 24px/1 var(--f-title);color:var(--tinta);letter-spacing:-.02em}
+.pcard .cta-l{font:700 13.5px/1 var(--f-title);color:var(--coral)}
+.vestir{background:var(--off)}
+.sentir{background:linear-gradient(180deg,var(--off-2),var(--off));border-radius:var(--r-xl) var(--r-xl) 0 0}
+.sentir .pcard .tag.hot{background:var(--salvia-2)}
+
+/* ---------- Estúdio ---------- */
+.studio{background:var(--roxo);color:#E3D8EE;border-radius:var(--r-xl);margin:0 8px;padding:64px 0 40px}
+.studio .sec-head h2{color:#fff}
+.studio .sec-head p{color:#CDBEDB}
+.studio-grid{display:grid;gap:16px;align-items:start}
+.stage-wrap{position:sticky;top:calc(var(--header-h) + 6px);z-index:5}
+.stage{position:relative;height:min(44vh,440px);min-height:290px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:none}
+.stage canvas{width:100%!important;height:100%!important;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.stage .hint.off{opacity:0}
+.stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid rgba(30,15,41,.12);border-top-color:var(--coral);animation:spin 1s linear infinite;margin:0 auto 12px}
+.stage-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.seg{pointer-events:auto;display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:var(--sh-1)}
+.seg button{border:0;background:transparent;padding:10px 14px;border-radius:999px;font:700 13.5px/1 var(--f-title);color:var(--tinta);display:inline-flex;gap:6px;align-items:center;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--roxo);color:#fff}
+.seg button svg{width:16px;height:16px}
+.seg button{white-space:nowrap}
+@media (max-width:419px){.x3d{display:none}.seg button{padding:10px 12px}.live-price{font-size:14px;padding:9px 12px}}
+.live-price{pointer-events:auto;align-self:flex-start;padding:10px 14px;border-radius:16px;background:var(--coral);color:#fff;font:800 15px/1 var(--f-title);box-shadow:var(--sh-coral)}
+.live-price small{display:block;font:600 10.5px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+.views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
+.views button{flex:1;max-width:120px;border:0;min-height:42px;border-radius:14px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);font:700 12.5px/1 var(--f-title);color:var(--tinta);box-shadow:var(--sh-1);display:inline-flex;gap:6px;align-items:center;justify-content:center;transition:background .2s,color .2s,transform .2s}
+.views button:hover{background:#fff}
+.views button.on{background:var(--roxo);color:#fff}
+.views button svg{width:15px;height:15px}
+
+.panel{background:#fff;color:var(--texto);border-radius:var(--r-lg);padding:6px;box-shadow:var(--sh-2)}
+.ctl{padding:18px 16px;border-bottom:1px solid var(--linha)}
+.ctl:last-child{border-bottom:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.ctl-h h3{font-size:16px;font-weight:800;letter-spacing:-.01em;display:flex;gap:8px;align-items:center}
+.ctl-h h3 .n{width:24px;height:24px;border-radius:50%;background:var(--roxo);color:#fff;font:800 12px/24px var(--f-ui);text-align:center}
+.ctl-h span{font:600 13px/1 var(--f-ui);color:var(--muted)}
+.models{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.models::-webkit-scrollbar{display:none}
+.opt{flex:none;border:1.5px solid var(--linha);background:#fff;border-radius:14px;padding:10px 14px;text-align:left;transition:border-color .2s,background .2s,box-shadow .2s}
+.opt b{display:block;font:700 14px/1.2 var(--f-title);color:var(--tinta)}
+.opt small{font:600 12.5px/1 var(--f-ui);color:var(--muted)}
+.opt[aria-pressed=true]{border-color:var(--coral);background:var(--coral-soft);box-shadow:0 0 0 3px rgba(255,90,31,.12)}
+.swatches{display:flex;gap:12px}
+.sw{flex:1;border:0;background:transparent;padding:0;display:grid;justify-items:center;gap:8px;font:600 13px/1 var(--f-ui);color:var(--texto)}
+.sw i{width:56px;height:56px;border-radius:50%;background:var(--c);box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),inset 0 4px 10px rgba(255,255,255,.35),0 0 0 1px rgba(30,15,41,.12);position:relative;transition:transform .3s var(--ease)}
+.sw[aria-pressed=true] i{transform:scale(1.06);box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),inset 0 4px 10px rgba(255,255,255,.35),0 0 0 3px #fff,0 0 0 5.5px var(--coral)}
+.sw[aria-pressed=true] i::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:9px;border:3px solid var(--tk,#fff);border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.spectrum{position:relative;height:64px;border-radius:16px;cursor:crosshair;touch-action:none;background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 50%,rgba(0,0,0,0) 50%,#000 100%),linear-gradient(to right,#f00 0%,#ff0 16.66%,#0f0 33.33%,#0ff 50%,#00f 66.66%,#f0f 83.33%,#f00 100%);background-blend-mode:normal;box-shadow:inset 0 0 0 1px rgba(30,15,41,.12)}
+.spectrum .thumb{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.15);background:var(--c,#fff);pointer-events:none;transition:transform .15s}
+.spectrum.drag .thumb{transform:scale(1.18)}
+.spec-row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.qc{width:34px;height:34px;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(30,15,41,.15);transition:transform .2s}
+.qc:hover{transform:scale(1.1)}
+.hex{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--f-ui);color:var(--tinta);background:var(--off);padding:9px 12px;border-radius:999px}
+.hex i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.side-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.side-seg .opt{text-align:center}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;padding:22px 16px;border-radius:18px;border:2px dashed #D9CCE6;background:var(--off);transition:border-color .2s,background .2s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--coral);background:var(--coral-soft)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .ico{width:48px;height:48px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:var(--sh-coral)}
+.drop .ico svg{width:22px;height:22px;color:#fff}
+.drop b{font:700 15px/1.2 var(--f-title);color:var(--tinta)}
+.drop small{font-size:12.5px;color:var(--muted)}
+.file{display:none;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--salvia-soft);margin-top:10px}
+.file.show{display:flex}
+.file .th{width:52px;height:52px;border-radius:12px;background:#fff center/contain no-repeat;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.file div{min-width:0;flex:1}
+.file b{display:block;font:700 14px/1.2 var(--f-title);color:var(--salvia-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file small{font-size:12px;color:var(--salvia-2)}
+.file button{border:0;background:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.file button svg{width:16px;height:16px}
+.sliders{display:grid;gap:14px;margin-top:16px}
+.rng label{display:flex;justify-content:space-between;font:600 13px/1 var(--f-ui);color:var(--tinta);margin-bottom:8px}
+.rng label output{color:var(--coral);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--coral) var(--p,50%),#EDE5DA var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--coral) var(--p,50%),#EDE5DA var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);margin-top:-10px;box-shadow:0 2px 8px rgba(30,15,41,.25)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--coral);box-shadow:0 2px 8px rgba(30,15,41,.25)}
+.link-btn{border:0;background:none;padding:0;font:700 13px/1 var(--f-title);color:var(--coral);text-decoration:underline;text-underline-offset:3px}
+.qty{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;background:var(--off);border-radius:999px;padding:4px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;font:800 22px/1 var(--f-title);color:var(--tinta);box-shadow:var(--sh-1)}
+.stepper input{width:64px;border:0;background:transparent;text-align:center;font:800 20px/1 var(--f-title);color:var(--tinta);-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qchips{display:flex;gap:6px;flex-wrap:wrap}
+.qchips button{border:0;background:var(--off);padding:9px 12px;border-radius:999px;font:700 13px/1 var(--f-ui);color:var(--tinta)}
+.qchips button:hover{background:var(--off-2)}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.tier{border-radius:12px;background:var(--off);padding:9px 4px;text-align:center;font:600 11px/1.2 var(--f-ui);color:var(--muted);transition:.3s var(--ease)}
+.tier b{display:block;font:800 15px/1.1 var(--f-title);color:var(--tinta)}
+.tier.on{background:var(--salvia-2);color:#DDF3EA;transform:translateY(-2px)}
+.tier.on b{color:#fff}
+.nudge{margin-top:12px;font:600 13.5px/1.35 var(--f-ui);color:var(--salvia-2);display:flex;gap:8px;align-items:flex-start}
+.nudge svg{width:18px;height:18px;flex:none;margin-top:1px}
+.summary{background:var(--roxo);color:#E3D8EE;border-radius:22px;padding:18px;margin:6px}
+.sum-row{display:flex;justify-content:space-between;gap:12px;font:500 14px/1.35 var(--f-ui);padding:5px 0}
+.sum-row span:last-child{color:#fff;font-weight:600;text-align:right}
+.sum-row.disc span:last-child{color:#6EE7B7}
+.sum-total{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed rgba(255,255,255,.18);margin:10px 0 14px;padding-top:12px}
+.sum-total span{font:600 13px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase}
+.sum-total b{font:800 34px/1 var(--f-title);color:#fff;letter-spacing:-.03em}
+.sum-note{font-size:12px;color:#B9A9C9;margin-top:10px;text-align:center}
+.nowebgl{display:none}
+
+/* ---------- Coleções ---------- */
+.colecoes{padding-top:88px}
+.ccard{position:relative;display:block;border:0;padding:0;width:100%;aspect-ratio:4/5;border-radius:var(--r-xl);overflow:hidden;background:var(--roxo);color:#fff;text-align:left;box-shadow:var(--sh-2);isolation:isolate}
+.ccard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s var(--ease)}
+.ccard:hover img{transform:scale(1.07)}
+.ccard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(30,15,41,0) 35%,rgba(30,15,41,.92) 100%)}
+.ccard .ct{position:absolute;left:0;right:0;bottom:0;padding:22px}
+.ccard .chip{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(8px)}
+.ccard h3{color:#fff;font-size:clamp(30px,7.5vw,40px);font-weight:800;margin:12px 0 8px}
+.ccard p{font-size:14.5px;color:#E8DDF0;max-width:340px}
+.ccard .play{position:absolute;top:18px;right:18px;width:56px;height:56px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:var(--sh-coral);transition:transform .5s var(--ease)}
+.ccard:hover .play{transform:scale(1.1)}
+.ccard .play svg{width:20px;height:20px;color:#fff;margin-left:3px}
+.ccard .wa{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font:700 14px/1 var(--f-title);color:#fff}
+.ccard .wa svg{width:18px;height:18px}
+
+/* ---------- Passos ---------- */
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{background:#fff;border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-1);display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.step i{width:52px;height:52px;border-radius:16px;background:var(--coral-soft);display:grid;place-items:center;font:800 20px/1 var(--f-title);color:var(--coral);font-style:normal}
+.step:nth-child(2) i{background:var(--lilas);color:var(--roxo-3)}
+.step:nth-child(3) i{background:var(--salvia-soft);color:var(--salvia-2)}
+.step h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.step p{font-size:14.5px}
+
+/* ---------- CTA final / Footer ---------- */
+.final{margin:0 8px;border-radius:var(--r-xl);background:var(--coral);color:#fff;padding:56px 0;position:relative;overflow:hidden;isolation:isolate}
+.final::before{content:"✳";position:absolute;right:-40px;top:-90px;font:800 360px/1 var(--f-title);color:rgba(255,255,255,.12);z-index:-1;animation:spin 40s linear infinite}
+.final h2{color:#fff;font-size:clamp(38px,9vw,68px);font-weight:800}
+.final p{color:#FFE9DF;font-size:17px;margin:14px 0 26px;max-width:520px}
+.final .btn{--bg:var(--roxo)}
+footer{padding:48px 0 110px;color:var(--muted);font-size:14px}
+.foot{display:grid;gap:22px}
+.foot a{text-decoration:none}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot nav a{font-weight:600;color:var(--tinta)}
+
+/* ---------- WhatsApp flutuante ---------- */
+.wpp-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:#1FAF55;display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(31,175,85,.7);transition:transform .4s var(--ease),opacity .3s}
+.wpp-float:hover{transform:scale(1.08)}
+.wpp-float svg{width:30px;height:30px;color:#fff}
+.wpp-float::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(31,175,85,.5);animation:pulse2 2.6s infinite}
+@keyframes pulse2{70%{box-shadow:0 0 0 14px rgba(31,175,85,0)}100%{box-shadow:0 0 0 0 rgba(31,175,85,0)}}
+.wpp-float .tip{position:absolute;right:68px;white-space:nowrap;background:#fff;color:var(--tinta);font:700 13px/1 var(--f-title);padding:10px 14px;border-radius:999px;box-shadow:var(--sh-2);opacity:0;transform:translateX(8px);transition:.3s var(--ease);pointer-events:none}
+.wpp-float:hover .tip{opacity:1;transform:none}
+
+/* ---------- Modais ---------- */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:92dvh;border-radius:var(--r-lg) var(--r-lg) 0 0;background:#fff;color:var(--texto);box-shadow:0 -20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:sheet .45s var(--ease)}
+dialog::backdrop{background:rgba(20,8,28,.62);backdrop-filter:blur(4px)}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.dlg-scroll{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dlg-close{position:absolute;top:12px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:var(--sh-1)}
+.dlg-close svg{width:18px;height:18px}
+.grab{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.75);position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5}
+.pd-media{position:relative;aspect-ratio:16/9;max-height:34dvh;width:100%;background:var(--off-2)}
+.pd-media img{width:100%;height:100%;object-fit:cover}
+.pd-body{padding:22px 18px 18px}
+.pd-body h3{font-size:30px;font-weight:800;margin:10px 0 6px}
+.pd-body .sub{font-size:15px}
+.tabs{display:flex;gap:6px;background:var(--off);padding:5px;border-radius:999px;margin:18px 0 14px}
+.tabs button{flex:1;border:0;background:transparent;padding:11px 8px;border-radius:999px;font:700 13.5px/1 var(--f-title);color:var(--muted);transition:.25s}
+.tabs button[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:var(--sh-1)}
+.tabpanel{display:none;animation:fade .35s var(--ease)}
+.tabpanel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.spec{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.spec li{display:flex;gap:12px;align-items:flex-start;background:var(--off);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.spec li svg{width:20px;height:20px;flex:none;color:var(--salvia-2);margin-top:1px}
+.spec li b{color:var(--tinta)}
+table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14.5px}
+.ptab td{background:var(--off);padding:11px 14px}
+.ptab td:first-child{border-radius:12px 0 0 12px;font-weight:600;color:var(--tinta)}
+.ptab td:last-child{border-radius:0 12px 12px 0;text-align:right;font:800 15px/1 var(--f-title);color:var(--tinta)}
+.ptab .off{color:var(--salvia-2);font:700 12px/1 var(--f-ui);margin-left:6px}
+.dlg-actions{display:grid;gap:10px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);background:#fff}
+.cl-dialog{background:var(--roxo);color:#E3D8EE}
+.cl-dialog .dlg-actions{background:var(--roxo);border-color:rgba(255,255,255,.1)}
+.cl-video{position:relative;aspect-ratio:1/1;max-height:40dvh;width:100%;background:#000 center/cover no-repeat;overflow:hidden}
+.cl-video video{width:100%;height:100%;object-fit:cover}
+.cl-video .vtag{position:absolute;left:14px;bottom:14px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 var(--f-ui);display:flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
+.cl-video .vtag i{width:8px;height:8px;border-radius:50%;background:#FF4D4D;animation:pulse 1.6s infinite}
+.cl-body{padding:24px 18px 10px}
+.cl-body h3{color:#fff;font-size:clamp(34px,8vw,46px);font-weight:800;margin:12px 0 4px}
+.cl-body .quote{font:700 italic 19px/1.35 var(--f-title);color:var(--coral);margin:12px 0 16px}
+.cl-body p+p{margin-top:12px}
+.cl-body p{font-size:15.5px;line-height:1.65}
+.cl-pieces{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cl-pieces span{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font:600 13px/1 var(--f-ui);color:#fff}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);background:var(--roxo);color:#fff;padding:12px 18px;border-radius:999px;font:600 14px/1.2 var(--f-ui);box-shadow:var(--sh-2);opacity:0;pointer-events:none;transition:.4s var(--ease);max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- Breakpoints ---------- */
+@media (min-width:640px){
+  .wrap{padding:0 24px}
+  .grid-cards{grid-template-columns:repeat(2,1fr)}
+  .trust{grid-template-columns:repeat(4,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .step{grid-template-columns:1fr}
+  dialog{margin:auto;width:min(720px,calc(100% - 40px));border-radius:var(--r-xl);max-height:90dvh}
+  .grab{display:none}
+  .dlg-actions{grid-template-columns:1fr 1fr}
+  .cl-media-wrap{display:grid}
+}
+@media (min-width:900px){
+  .menu,.nav-cta{display:flex}
+  .burger,.mnav{display:none}
+  .hero-grid{grid-template-columns:1.08fr .92fr;align-items:center;padding-top:72px;padding-bottom:92px;gap:48px}
+  .hero-visual{min-height:560px}
+  section.blk{padding:104px 0}
+  .sec-head{grid-template-columns:1.2fr .8fr;align-items:end}
+  .grid-cards{grid-template-columns:repeat(3,1fr)}
+  .studio{margin:0 16px;padding:88px 0 56px}
+  .studio-grid{grid-template-columns:1.15fr .85fr;gap:24px}
+  .stage{height:calc(100vh - var(--header-h) - 40px);max-height:760px;min-height:520px}
+  .final{margin:0 16px;padding:80px 0}
+  .foot{grid-template-columns:1.2fr 1fr 1fr;align-items:start}
+  .cl-dialog{width:min(1040px,calc(100% - 48px))}
+  .cl-grid{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+  .cl-grid .cl-video{aspect-ratio:auto;max-height:none;height:100%}
+  .pd-grid{display:grid;grid-template-columns:.95fr 1.05fr}
+  .pd-grid .pd-media{aspect-ratio:auto;height:100%;max-height:none}
+  .pd-dialog{width:min(980px,calc(100% - 48px))}
+}
+@media (hover:none){.pcard:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Ícones reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></g></symbol>
+  <symbol id="i-wpp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2c.6-.4.6-1.2 0-1.6l-11-7.2C7.9 3.5 7 4 7 4.8Z"/></symbol>
+  <symbol id="i-spin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></g></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 3 4 5.2 2 9.5l3 1.6V21h14v-9.9l3-1.6-2-4.3L15.5 3c-.6 1.6-1.9 2.5-3.5 2.5S9.1 4.6 8.5 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h12v11a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 8h1.5a3 3 0 0 1 0 6H16"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v7h14v-7M12 8v12M12 8S10.5 3.5 8 4.5 9 8 12 8Zm0 0s1.5-4.5 4-3.5S15 8 12 8Z"/></g></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.4 3.9 1.6 6.1 3.4 7.6 1.6 1.2 3.7 1.9 6.6 2.4-2.9.5-5 1.2-6.6 2.4-1.8 1.5-3 3.7-3.4 7.6-.4-3.9-1.6-6.1-3.4-7.6C7 13.2 4.9 12.5 2 12c2.9-.5 5-1.2 6.6-2.4C10.4 8.1 11.6 5.9 12 2Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12M14 11a1.5 1.5 0 0 1 3 0v1.5M17 12a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1.2a6 6 0 0 1-4.9-2.6L4.2 16a1.6 1.6 0 0 1 2.5-2l1.3 1.4"/></g></symbol>
+  <symbol id="i-logo" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8M37.4 10.6 10.6 37.4"/></g></symbol>
+</svg>
+
+<div class="topbar" aria-hidden="true">
+  <div class="track">
+    <span>Sua ideia merece sair do papel</span><span>Prévia 3D antes de pedir</span><span>Desconto progressivo a partir de 5 unidades</span><span>Feche tudo pelo WhatsApp</span>
+    <span>Sua ideia merece sair do papel</span><span>Prévia 3D antes de pedir</span><span>Desconto progressivo a partir de 5 unidades</span><span>Feche tudo pelo WhatsApp</span>
+  </div>
+</div>
+
+<header class="site" id="topo">
+  <div class="wrap nav">
+    <a class="logo" href="#topo" aria-label="Sublima Sublime · início">
+      <svg style="color:#6E3BB8"><use href="#i-logo"/></svg>
+      <b>Sublima<br>Sublime</b>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#camisetas">Camisetas</a>
+      <a href="#canecas">Canecas</a>
+      <a href="#estudio">Estúdio 3D</a>
+      <a href="#colecoes">Coleções</a>
+      <a href="#como-funciona">Como funciona</a>
+    </nav>
+    <a class="btn btn-coral nav-cta magnetic" href="#estudio" style="min-height:46px;padding:0 20px">Personalizar agora <svg><use href="#i-arrow"/></svg></a>
+    <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="mnav"><i></i></button>
+  </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menu mobile">
+  <a href="#camisetas">Camisetas <span>→</span></a>
+  <a href="#canecas">Canecas & presentes <span>→</span></a>
+  <a href="#estudio">Estúdio 3D <span>→</span></a>
+  <a href="#colecoes">Coleções <span>→</span></a>
+  <a href="#como-funciona">Como funciona <span>→</span></a>
+  <a class="btn btn-coral" href="#estudio">Simular em 3D agora</a>
+</nav>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Estúdio de personalização</span>
+      <h1>Venda ao<br><em>bater o olho.</em></h1>
+      <p class="lead">Camisetas e canecas com a sua arte, frase ou marca. Monte em 3D, veja o preço na hora e feche o pedido direto no WhatsApp, sem formulário.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-coral magnetic" href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg> Simular em 3D Agora</a>
+        <a class="btn btn-ghost" href="#camisetas">Ver produtos</a>
+      </div>
+      <ul class="trust">
+        <li><svg><use href="#i-cube"/></svg>Prévia 3D em 360°</li>
+        <li><svg><use href="#i-check"/></svg>Arte conferida antes da produção</li>
+        <li><svg><use href="#i-spark"/></svg>Desconto a partir de 5 un.</li>
+        <li><svg><use href="#i-wpp"/></svg>Pedido direto no WhatsApp</li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="hv-main">
+        <img src="assets/img/casal-florescer.webp" alt="Casal vestindo camisetas da coleção Florescer, uma branca e uma preta com estampa de semente brotando" width="660" height="825" fetchpriority="high">
+        <div class="hv-caption"><small>Coleção Florescer</small><b>Estampa com atitude.</b></div>
+      </div>
+      <div class="float f-live"><span class="dot"></span><span>Prévia 3D<br><small style="font:600 11px/1 var(--f-ui);color:var(--muted)">em tempo real</small></span></div>
+      <a class="float f-mug" href="#canecas" style="text-decoration:none">
+        <img src="assets/img/canecas-cannabis.webp" alt="Canecas personalizadas de cerâmica" loading="lazy">
+        <p>Canecas 325 ml<b>a partir de R$ 39,90</b></p>
+      </a>
+      <a class="badge-rot" href="#estudio" aria-label="Ir para o estúdio 3D">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><text font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="10.5" fill="#fff"><textPath href="#circ" textLength="230" lengthAdjust="spacing">CRIE · USE · VIVA · CRIE · USE · VIVA ·</textPath></text></svg>
+        <svg class="arrow"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+<div class="ribbon" aria-hidden="true"><div class="track">
+  <span>Sua foto</span><span>Sua frase</span><span>Sua marca</span><span>Seu presente</span><span>Seu evento</span>
+  <span>Sua foto</span><span>Sua frase</span><span>Sua marca</span><span>Seu presente</span><span>Seu evento</span>
+</div></div>
+
+<!-- ================= CAMISETAS ================= -->
+<section class="blk vestir" id="camisetas">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="sec-num">01 / CAMISETAS</span><h2 style="margin-top:12px">Feito para <em>vestir.</em></h2></div>
+      <p>Modelagens pensadas pra caimento bonito e estampa que dura. Toque no card para ver material, caimento e preços.</p>
+    </div>
+    <div class="grid-cards" id="gridShirts"></div>
+  </div>
+</section>
+
+<!-- ================= CANECAS ================= -->
+<section class="blk sentir" id="canecas">
+  <div class="wrap">
+    <div class="sec-head salvia rv">
+      <div><span class="sec-num">02 / CANECAS & PRESENTES</span><h2 style="margin-top:12px">Feito para <em>sentir.</em></h2></div>
+      <p>Cerâmica de 325 ml que vira presente, lembrança e ritual de café. Toque no card para ver detalhes e personalizar.</p>
+    </div>
+    <div class="grid-cards" id="gridMugs"></div>
+  </div>
+</section>
+
+<!-- ================= ESTÚDIO 3D ================= -->
+<section class="studio" id="estudio">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">Estúdio 3D · ao vivo</span><h2 style="margin-top:14px">Monte, gire e<br><em style="color:var(--coral)">peça na hora.</em></h2></div>
+      <p>Escolha o produto, envie sua arte e veja como fica em 360°. O valor atualiza sozinho e o pedido vai pronto pro WhatsApp.</p>
+    </div>
+
+    <div class="studio-grid">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <div class="loading" id="stageLoading"><div><div class="spinner"></div>Carregando o estúdio 3D…</div></div>
+          <div class="stage-top">
+            <div class="seg" role="group" aria-label="Produto">
+              <button type="button" data-product="shirt" aria-pressed="true"><svg><use href="#i-shirt"/></svg>Camiseta<span class="x3d"> 3D</span></button>
+              <button type="button" data-product="mug" aria-pressed="false"><svg><use href="#i-mug"/></svg>Caneca<span class="x3d"> 3D</span></button>
+            </div>
+          </div>
+          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar · pinça para zoom</div>
+          <div class="views" role="group" aria-label="Ângulo de visão">
+            <button type="button" data-view="frente" class="on">Frente</button>
+            <button type="button" data-view="verso">Verso</button>
+            <button type="button" data-view="lateral">Lateral</button>
+            <button type="button" data-view="spin"><svg><use href="#i-spin"/></svg>360°</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <!-- Modelo -->
+        <div class="ctl">
+          <div class="ctl-h"><h3><span class="n">1</span>Modelo</h3><span id="modelPrice"></span></div>
+          <div class="models" id="models" role="group" aria-label="Modelo"></div>
+        </div>
+        <!-- Cor -->
+        <div class="ctl">
+          <div class="ctl-h"><h3><span class="n">2</span>Cor</h3><span id="colorName">Preto</span></div>
+          <div id="shirtColors" class="swatches" role="group" aria-label="Cor da camiseta">
+            <button type="button" class="sw" data-color="preto" aria-pressed="true" style="--c:#1d1c20"><i></i>Preto</button>
+            <button type="button" class="sw" data-color="branco" aria-pressed="false" style="--c:#f6f5f1;--tk:#1E0F29"><i></i>Branco</button>
+            <button type="button" class="sw" data-color="cinza" aria-pressed="false" style="--c:#c9cbce;--tk:#1E0F29"><i></i>Cinza Claro</button>
+          </div>
+          <div id="mugColors" hidden>
+            <div class="spectrum" id="spectrum" role="slider" tabindex="0" aria-label="Cor da caneca: arraste para escolher matiz e tonalidade" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+              <span class="thumb" id="specThumb"></span>
+            </div>
+            <div class="spec-row">
+              <button type="button" class="qc" style="--c:#ffffff" data-hsl="0,0" aria-label="Branco"></button>
+              <button type="button" class="qc" style="--c:#111111" data-hsl="0,0.98" aria-label="Preto"></button>
+              <button type="button" class="qc" style="--c:#FF5A1F" data-hex="#FF5A1F" aria-label="Coral"></button>
+              <button type="button" class="qc" style="--c:#6E3BB8" data-hex="#6E3BB8" aria-label="Roxo"></button>
+              <button type="button" class="qc" style="--c:#2D6A4F" data-hex="#2D6A4F" aria-label="Verde-sálvia"></button>
+              <span class="hex"><i id="hexDot"></i><span id="hexTxt">#FFFFFF</span></span>
+            </div>
+          </div>
+        </div>
+        <!-- Lado -->
+        <div class="ctl">
+          <div class="ctl-h"><h3><span class="n">3</span>Lado da estampa</h3><span id="sideExtra"></span></div>
+          <div class="side-seg" role="group" aria-label="Lado da estampa">
+            <button type="button" class="opt" data-side="frente" aria-pressed="true"><b>Frente</b></button>
+            <button type="button" class="opt" data-side="verso" aria-pressed="false"><b>Verso</b></button>
+            <button type="button" class="opt" data-side="ambos" aria-pressed="false"><b>Os dois</b></button>
+          </div>
+        </div>
+        <!-- Arte -->
+        <div class="ctl">
+          <div class="ctl-h"><h3><span class="n">4</span>Sua arte</h3><button type="button" class="link-btn" id="resetArt">Centralizar</button></div>
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
+            <span class="ico"><svg><use href="#i-up"/></svg></span>
+            <b>Enviar arte ou logo</b>
+            <small>PNG, JPEG ou SVG · até 15 MB · arraste aqui ou toque</small>
+          </label>
+          <div class="file" id="fileBox">
+            <span class="th" id="fileThumb"></span>
+            <div><b id="fileName">arquivo.png</b><small id="fileInfo">Aplicada no 3D</small></div>
+            <button type="button" id="fileRemove" aria-label="Remover arte"><svg><use href="#i-x"/></svg></button>
+          </div>
+          <div class="sliders">
+            <div class="rng"><label for="rScale">Tamanho <output id="oScale">100%</output></label><input type="range" id="rScale" min="30" max="180" value="100"></div>
+            <div class="rng"><label for="rX">Posição horizontal <output id="oX">0</output></label><input type="range" id="rX" min="-100" max="100" value="0"></div>
+            <div class="rng"><label for="rY">Posição vertical <output id="oY">0</output></label><input type="range" id="rY" min="-100" max="100" value="0"></div>
+            <div class="rng"><label for="rRot">Rotação da arte <output id="oRot">0°</output></label><input type="range" id="rRot" min="-180" max="180" value="0"></div>
+          </div>
+        </div>
+        <!-- Quantidade -->
+        <div class="ctl">
+          <div class="ctl-h"><h3><span class="n">5</span>Quantidade</h3><span>desconto progressivo</span></div>
+          <div class="qty">
+            <div class="stepper">
+              <button type="button" id="qMinus" aria-label="Diminuir">−</button>
+              <input type="number" id="qInput" min="1" max="999" value="1" inputmode="numeric" aria-label="Quantidade">
+              <button type="button" id="qPlus" aria-label="Aumentar">+</button>
+            </div>
+            <div class="qchips"><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="20">20</button><button type="button" data-q="50">50</button></div>
+          </div>
+          <div class="tiers" id="tiers"></div>
+          <div class="nudge" id="nudge"></div>
+        </div>
+        <!-- Resumo -->
+        <div class="summary">
+          <div class="sum-row"><span>Produto</span><span id="sProd">—</span></div>
+          <div class="sum-row"><span>Cor · lado</span><span id="sColor">—</span></div>
+          <div class="sum-row"><span>Valor unitário</span><span id="sUnit">—</span></div>
+          <div class="sum-row disc"><span>Desconto</span><span id="sDisc">—</span></div>
+          <div class="sum-total"><span>Total</span><b id="sTotal">R$ 0,00</b></div>
+          <button type="button" class="btn btn-wpp btn-block magnetic" id="checkout"><svg><use href="#i-wpp"/></svg>Finalizar Pedido no WhatsApp</button>
+          <p class="sum-note">A gente confere a arte com você antes de produzir. Sem pagamento por aqui.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COLEÇÕES ================= -->
+<section class="blk colecoes" id="colecoes">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="sec-num">03 / COLEÇÕES</span><h2 style="margin-top:12px">Cada estampa<br>tem uma <em>história.</em></h2></div>
+      <p>Toque numa coleção para ver o vídeo, entender o conceito e levar a estampa pro seu produto.</p>
+    </div>
+    <div class="grid-cards" id="gridCollections"></div>
+  </div>
+</section>
+
+<!-- ================= COMO FUNCIONA ================= -->
+<section class="blk" id="como-funciona" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="sec-num">04 / COMO FUNCIONA</span><h2 style="margin-top:12px">Três passos.<br><em>Zero formulário.</em></h2></div>
+      <p>Você monta, a gente confere a arte e produz. Toda a conversa acontece no WhatsApp.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv"><i>1</i><div><h3>Monte no 3D</h3><p>Escolha camiseta ou caneca, cor, lado e envie sua arte. Gire, aproxime e ajuste até ficar do seu jeito.</p></div></div>
+      <div class="step rv"><i>2</i><div><h3>Envie pelo WhatsApp</h3><p>O pedido vai prontinho com produto, cor, quantidade e valor. É só anexar o arquivo da arte na conversa.</p></div></div>
+      <div class="step rv"><i>3</i><div><h3>A gente produz</h3><p>Conferimos a resolução e o posicionamento com você antes de imprimir, e combinamos entrega ou retirada.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Sua ideia já tem<br>cara de estampa.</h2>
+    <p>Abre o estúdio, solta a arte e vê na hora. Se preferir, chama a gente e conta o que você imaginou.</p>
+    <div class="hero-ctas" style="margin-top:0">
+      <a class="btn magnetic" href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg>Simular em 3D Agora</a>
+      <a class="btn btn-ghost" href="#" data-wpp="geral" style="color:#fff"><svg><use href="#i-wpp"/></svg>Conversar no WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#topo"><svg style="color:#6E3BB8"><use href="#i-logo"/></svg><b>Sublima<br>Sublime</b></a>
+      <p style="margin-top:14px;max-width:320px">Camisetas, canecas e presentes personalizados com a sua estampa.</p>
+    </div>
+    <nav aria-label="Rodapé"><a href="#camisetas">Camisetas</a><a href="#canecas">Canecas</a><a href="#estudio">Estúdio 3D</a><a href="#colecoes">Coleções</a><a href="#como-funciona">Como funciona</a></nav>
+    <div><a href="#" data-wpp="geral" style="font-weight:700;color:var(--tinta)">WhatsApp: (16) 99259-3858</a><p style="margin-top:8px">© <span id="ano"></span> Sublima Sublime. Mockups ilustrativos.</p></div>
+  </div>
+</footer>
+
+<a class="wpp-float" href="#" data-wpp="geral" aria-label="Falar no WhatsApp"><svg><use href="#i-wpp"/></svg><span class="tip">Fala com a gente</span></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Modal de produto -->
+<dialog id="dlgProduct" class="pd-dialog" aria-labelledby="pdTitle">
+  <span class="grab"></span>
+  <button class="dlg-close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+  <div class="dlg-scroll">
+    <div class="pd-grid">
+      <div class="pd-media"><img id="pdImg" alt=""></div>
+      <div class="pd-body">
+        <span class="chip" id="pdChip">Camiseta</span>
+        <h3 id="pdTitle">Produto</h3>
+        <p class="sub" id="pdSub"></p>
+        <div class="tabs" role="tablist" id="pdTabs"></div>
+        <div id="pdPanels"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-coral" id="pdStudio"><svg><use href="#i-cube"/></svg>Personalizar no Estúdio 3D</button>
+    <button class="btn btn-ghost" id="pdWpp" style="color:var(--tinta)"><svg><use href="#i-wpp"/></svg>Tirar dúvida no WhatsApp</button>
+  </div>
+</dialog>
+
+<!-- Modal de coleção -->
+<dialog id="dlgCollection" class="cl-dialog" aria-labelledby="clTitle">
+  <span class="grab"></span>
+  <button class="dlg-close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+  <div class="dlg-scroll">
+    <div class="cl-grid">
+      <div class="cl-video" id="clVideoBox">
+        <video id="clVideo" muted loop playsinline autoplay preload="none" aria-label="Vídeo da coleção"></video>
+        <span class="vtag"><i></i>Lookbook em loop</span>
+      </div>
+      <div class="cl-body">
+        <span class="chip" id="clChip" style="background:rgba(16,185,129,.16);color:#6EE7B7">Coleção</span>
+        <h3 id="clTitle">Coleção</h3>
+        <p class="quote" id="clQuote"></p>
+        <div id="clStory"></div>
+        <div class="cl-pieces" id="clPieces"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-coral" id="clStudio"><svg><use href="#i-cube"/></svg>Personalizar esta estampa</button>
+    <button class="btn btn-wpp" id="clWpp"><svg><use href="#i-wpp"/></svg>Pedir no WhatsApp</button>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================
+   SUBLIMA SUBLIME · Interface, catálogo, preços e WhatsApp
+   Edite CONFIG para ajustar preços, telefone e conteúdo.
+   ========================================================= */
+(function(){
+'use strict';
+
+const CONFIG = {
+  whatsapp: '5516992593858',
+  tiers: [ {min:1,off:0}, {min:5,off:.05}, {min:10,off:.10}, {min:20,off:.15}, {min:50,off:.20} ],
+  extraBothSides: { shirt: 15, mug: 5 },
+  shirtColors: {
+    preto:  { name:'Preto',       hex:'#1d1c20' },
+    branco: { name:'Branco',      hex:'#f6f5f1' },
+    cinza:  { name:'Cinza Claro', hex:'#c9cbce' }
+  }
+};
+
+const PRODUCTS = [
+  { id:'classica', type:'shirt', name:'Camiseta Clássica', price:59.90, fit:{x:1,y:1}, tag:'Mais pedida', tagClass:'hot',
+    img:'assets/img/camiseta-preta-natural.webp', alt:'Mulher vestindo camiseta preta personalizada com a estampa O natural vem do natural',
+    desc:'Gola careca, caimento reto e toque macio. A base certa pra qualquer estampa.',
+    material:['<b>Malha poliéster com toque de algodão</b>, ideal para sublimação e estampas de alta definição','Fio leve e respirável, não esquenta no dia a dia','Gola em ribana reforçada, que não deforma na lavagem','Cores: Preto, Branco e Cinza Claro'],
+    caimento:['<b>Modelagem reta unissex</b>, nem justa nem larga','Tamanhos do P ao GG (outros sob consulta)','Comprimento padrão, cobre o cós da calça','Ideal para uniformes, eventos e marcas'] },
+  { id:'oversized', type:'shirt', name:'Camiseta Oversized', price:79.90, fit:{x:1.1,y:1.04}, tag:'Tendência', tagClass:'',
+    img:'assets/img/costas-semente.webp', alt:'Homem de costas vestindo camiseta preta com estampa grande nas costas',
+    desc:'Ombro caído e modelagem ampla. Estampa grande nas costas fica um espetáculo.',
+    material:['<b>Malha encorpada</b> com toque de algodão e ótima definição de cor','Estrutura que mantém o caimento depois de várias lavagens','Gola canelada mais larga, no estilo streetwear','Cores: Preto, Branco e Cinza Claro'],
+    caimento:['<b>Modelagem ampla</b> com ombro deslocado','Mangas mais longas e corpo mais solto','Escolha seu tamanho normal para o efeito oversized','Perfeita para coleções autorais e merch de artista'] },
+  { id:'babylook', type:'shirt', name:'Baby Look', price:54.90, fit:{x:.92,y:.98}, tag:'Acinturada', tagClass:'green',
+    img:'assets/img/costas-nossa-raiz.webp', alt:'Mulher de costas com camiseta baby look preta estampada Nossa raiz é o cuidado',
+    desc:'Modelagem acinturada que valoriza o corpo, com a mesma estampa de qualidade.',
+    material:['<b>Malha leve com elastano</b>, confortável e com leve elasticidade','Toque suave e secagem rápida','Acabamento delicado na gola e nas mangas','Cores: Preto, Branco e Cinza Claro'],
+    caimento:['<b>Corte acinturado</b> com mangas mais curtas','Tamanhos do P ao GG','Comprimento levemente menor','Ótima para eventos, grupos e presentes'] },
+  { id:'ceramica', type:'mug', name:'Caneca Cerâmica 325 ml', price:39.90, tag:'A partir de R$ 39,90', tagClass:'hot',
+    img:'assets/img/canecas-cannabis.webp', alt:'Cinco canecas brancas de cerâmica com estampas da coleção Viva Cannabis',
+    desc:'A clássica do café. Cerâmica resistente com estampa vibrante em volta toda.',
+    material:['<b>Cerâmica branca 325 ml</b> com revestimento para sublimação','Estampa resistente ao uso diário','Pode ser personalizada em qualquer cor de fundo','Alça confortável e borda arredondada'],
+    medidas:['Altura aproximada: 9,5 cm · Diâmetro: 8 cm','Área de estampa: até 20 × 8 cm (volta completa)','Pode ir ao micro-ondas','Lavar à mão prolonga a vida da estampa'] },
+  { id:'magica', type:'mug', name:'Caneca Mágica', price:54.90, tag:'Efeito surpresa', tagClass:'',
+    img:'assets/img/canecas-tempo.webp', alt:'Canecas com estampas botânicas e frases de florescer',
+    desc:'A estampa aparece quando a bebida quente entra. Presente que vira momento.',
+    material:['<b>Cerâmica 325 ml com camada termossensível</b>','Fica escura e revela a arte com líquido quente','Efeito reversível, acontece em todo uso','Ideal para fotos, declarações e surpresas'],
+    medidas:['Altura aproximada: 9,5 cm · Diâmetro: 8 cm','Área de estampa: até 20 × 8 cm','Não vai ao micro-ondas nem à lava-louças','Lavar à mão com esponja macia'] },
+  { id:'kit', type:'mug', name:'Kit Presente Afetivo', price:69.90, tag:'Pronto pra presentear', tagClass:'green',
+    img:'assets/img/canecas-raizes.webp', alt:'Canecas com estampas afetivas de raízes, coração e cuidado',
+    desc:'Caneca personalizada + caixinha + cartão com mensagem. Chega pronto pra entregar.',
+    material:['<b>Caneca cerâmica 325 ml</b> personalizada','Caixinha presenteável com proteção interna','Cartão com a sua mensagem escrita','Ótimo para aniversários, datas especiais e equipes'],
+    medidas:['Caixa aproximada: 12 × 12 × 10 cm','Mensagem do cartão: até 300 caracteres','Pode incluir nome de quem recebe na arte','Opções de laço e tag sob consulta'] }
+];
+
+const COLLECTIONS = [
+  { id:'florescer', name:'Florescer', chip:'Coleção autoral', img:'assets/img/camisetas-florescer.webp', imgPos:'22% 50%',
+    video:'assets/video/florescer.mp4', poster:'assets/img/casal-florescer.webp',
+    teaser:'Toda vida merece florescer. Estampas sobre tempo, cuidado e recomeço.',
+    quote:'“Toda vida merece florescer.”',
+    story:['Florescer nasceu de uma imagem simples: a semente que racha a casca para deixar o broto sair. Antes de virar flor, ela precisa se quebrar um pouco, e tudo bem.',
+           'É uma coleção pra quem está recomeçando, cuidando de si ou de alguém. Tons de terra, verde vivo e lettering à mão lembram que crescer leva tempo e que cada fase tem a sua beleza. Vestir Florescer é carregar no peito um lembrete gentil: você também está brotando.'],
+    pieces:['Camiseta frente e costas','Canecas Raízes e acolhimento','Canecas Tempo de florescer'], art:'florescer' },
+  { id:'cannabis', name:'Viva Cannabis', chip:'Coleção manifesto', img:'assets/img/camisetas-cuidado.webp', imgPos:'24% 50%',
+    video:'assets/video/viva-cannabis.mp4', poster:'assets/img/costas-semente.webp',
+    teaser:'Mais planta, menos preconceito. Botânica, cuidado e liberdade em estampa.',
+    quote:'“Mais planta. Menos preconceito.”',
+    story:['Viva Cannabis fala de natureza, saúde e informação. A folha aparece como símbolo de cuidado, de pesquisa e de famílias que encontraram na planta um caminho de qualidade de vida.',
+           'As estampas misturam ilustração botânica, raízes e frases diretas como “Não é sorte, é cultivo” e “Nossa raiz é o cuidado”. É moda com posicionamento: pra quem quer abrir conversa, quebrar tabu e vestir aquilo em que acredita com orgulho e respeito.'],
+    pieces:['Camiseta Semente · costas','Camiseta Cuidado · frente e verso','Canecas Cultivo e liberdade'], art:'cannabis' },
+  { id:'ideia', name:'Sua Ideia Vira Estampa', chip:'Feito sob medida', img:'assets/img/sua-ideia.webp', imgPos:'50% 50%',
+    video:'assets/video/sua-ideia.mp4', poster:'assets/img/sua-ideia.webp',
+    teaser:'Sua foto, sua frase, sua marca. A gente transforma em produto.',
+    quote:'“Se cabe na sua cabeça, cabe na estampa.”',
+    story:['Tem ideia que nasce numa conversa, numa foto antiga ou num rabisco no caderno. Essa coleção é sua: a gente pega o que você imaginou e transforma em camiseta ou caneca com acabamento de marca.',
+           'Serve pra presente de aniversário, uniforme do time, lembrança de evento, merch de artista ou o lançamento do seu negócio. Você monta a prévia no estúdio 3D, a gente ajusta a arte com você e só produz quando estiver do jeito que você sonhou.'],
+    pieces:['Presentes afetivos','Marcas e empresas','Eventos e festas','Artistas e coletivos'], art:'ideia' }
+];
+
+/* ---------- Utilidades ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const byId = id => PRODUCTS.find(p=>p.id===id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(pointer:fine)').matches;
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+function hslToHex(h,s,l){ s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function hexToHsl(hex){ let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0,l=(mx+mn)/2; if(mx!==mn){const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60;} return {h,s:s*100,l:l*100}; }
+function colorName(h,l){
+  if(l>=93) return 'Branco'; if(l<=8) return 'Preto';
+  const names=[[15,'Vermelho'],[40,'Laranja'],[65,'Amarelo'],[90,'Verde-limão'],[150,'Verde'],[190,'Turquesa'],[250,'Azul'],[290,'Roxo'],[335,'Rosa'],[361,'Vermelho']];
+  const n=names.find(x=>h<x[0])[1];
+  return n + (l>68?' claro':l<32?' escuro':'');
+}
+
+/* ---------- Estado compartilhado com o 3D ---------- */
+const state = {
+  product:'shirt', shirtModel:'classica', mugModel:'ceramica',
+  shirtColor:'preto', mugHue:0, mugY:0, mugHex:'#FFFFFF',
+  side:'frente', qty:1, collection:null,
+  art:{ img:null, name:null, isDefault:true, scale:1, x:0, y:0, rot:0 }
+};
+const S = window.SUBLIMA = {
+  state,
+  emit(kind){ window.dispatchEvent(new CustomEvent('sublima:change',{detail:kind})); },
+  view(name){ window.dispatchEvent(new CustomEvent('sublima:view',{detail:name})); },
+  /* Desenha a arte do cliente num contexto 2D: centro (cx,cy) em px, caixa máxima "box" em px */
+  drawArt(ctx, cx, cy, box){
+    const img = state.art.img; if(!img) return;
+    const iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height; if(!iw||!ih) return;
+    const k = box*state.art.scale/Math.max(iw,ih);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(state.art.rot*Math.PI/180);
+    ctx.drawImage(img,-iw*k/2,-ih*k/2,iw*k,ih*k); ctx.restore();
+  }
+};
+
+/* ---------- Artes de demonstração (geradas no canvas) ---------- */
+function makeCanvas(w=1024,h=1024){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function asterisk(ctx,x,y,r,color,lw){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.lineCap='round'; for(let i=0;i<4;i++){ const a=i*Math.PI/4; ctx.beginPath(); ctx.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r); ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r); ctx.stroke(); } ctx.restore(); }
+function leaf(ctx,len,wid,color){ ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(wid,-len*.25,wid*.8,-len*.75,0,-len); ctx.bezierCurveTo(-wid*.8,-len*.75,-wid,-len*.25,0,0); ctx.fillStyle=color; ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-4); ctx.lineTo(0,-len*.92); ctx.stroke(); }
+const ARTS = {
+  default(){
+    const c=makeCanvas(), x=c.getContext('2d');
+    x.fillStyle='#FF5A1F'; x.beginPath(); x.arc(512,512,430,0,7); x.fill();
+    x.strokeStyle='#fff'; x.lineWidth=10; x.setLineDash([26,20]); x.beginPath(); x.arc(512,512,380,0,7); x.stroke(); x.setLineDash([]);
+    asterisk(x,512,330,92,'#1E0F29',40);
+    x.fillStyle='#fff'; x.textAlign='center'; x.font='800 118px "Plus Jakarta Sans", sans-serif'; x.fillText('SUA ARTE',512,560);
+    x.font='800 118px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#1E0F29'; x.fillText('AQUI',512,680);
+    x.font='700 40px Inter, sans-serif'; x.fillStyle='#fff'; x.fillText('SUBLIMA SUBLIME',512,770);
+    return c;
+  },
+  florescer(){
+    const c=makeCanvas(), x=c.getContext('2d');
+    x.save(); x.translate(512,560); x.strokeStyle='rgba(232,170,40,.55)'; x.lineWidth=6;
+    for(let i=0;i<26;i++){ const a=-Math.PI+i*(Math.PI/25); x.beginPath(); x.moveTo(Math.cos(a)*170,Math.sin(a)*170); x.lineTo(Math.cos(a)*(250+(i%2)*40),Math.sin(a)*(250+(i%2)*40)); x.stroke(); }
+    x.fillStyle='#5b3a1e'; x.beginPath(); x.ellipse(0,40,190,40,0,0,7); x.fill();
+    const g=x.createRadialGradient(-30,-20,10,0,0,160); g.addColorStop(0,'#c8874a'); g.addColorStop(1,'#6b3e1c');
+    x.fillStyle=g; x.beginPath(); x.ellipse(-60,0,95,120,-.35,0,7); x.fill(); x.beginPath(); x.ellipse(70,5,90,115,.4,0,7); x.fill();
+    x.strokeStyle='#2c6b2f'; x.lineWidth=16; x.lineCap='round'; x.beginPath(); x.moveTo(0,10); x.bezierCurveTo(10,-90,-10,-150,0,-230); x.stroke();
+    x.save(); x.translate(0,-200); x.rotate(-1.05); leaf(x,170,62,'#4f9a3a'); x.restore();
+    x.save(); x.translate(0,-215); x.rotate(.95); leaf(x,190,66,'#62b043'); x.restore();
+    x.restore();
+    x.textAlign='center'; x.fillStyle='#1f4d2b';
+    x.font='800 92px "Plus Jakarta Sans", sans-serif'; x.fillText('Toda vida',512,150); x.font='800 76px "Plus Jakarta Sans", sans-serif'; x.fillText('merece',512,232);
+    x.font='italic 800 150px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#1f4d2b'; x.fillText('florescer',512,790);
+    x.font='700 34px Inter, sans-serif'; x.fillStyle='#8a5a2b'; x.fillText('— COLEÇÃO FLORESCER —',512,860);
+    return c;
+  },
+  cannabis(){
+    const c=makeCanvas(), x=c.getContext('2d');
+    x.save(); x.translate(512,600);
+    const g=x.createRadialGradient(0,-180,40,0,-160,360); g.addColorStop(0,'rgba(240,190,60,.45)'); g.addColorStop(1,'rgba(240,190,60,0)'); x.fillStyle=g; x.beginPath(); x.arc(0,-170,360,0,7); x.fill();
+    const L=[[-1.45,.48],[-1.0,.7],[-.5,.9],[0,1],[.5,.9],[1.0,.7],[1.45,.48]];
+    L.forEach(([a,s],i)=>{ x.save(); x.rotate(a*.78); const len=420*s, w=46*s;
+      x.beginPath(); x.moveTo(0,0); const steps=14;
+      for(let k=0;k<=steps;k++){ const t=k/steps, yy=-len*t, ww=w*Math.sin(Math.PI*Math.pow(t,.8))*(k%2?1:.78); x.lineTo(ww,yy); }
+      for(let k=steps;k>=0;k--){ const t=k/steps, yy=-len*t, ww=w*Math.sin(Math.PI*Math.pow(t,.8))*(k%2?1:.78); x.lineTo(-ww,yy); }
+      x.closePath(); const lg=x.createLinearGradient(0,0,0,-len); lg.addColorStop(0,'#1d5a32'); lg.addColorStop(1,i%2?'#3f9b4f':'#2f8040'); x.fillStyle=lg; x.fill();
+      x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=3; x.beginPath(); x.moveTo(0,-6); x.lineTo(0,-len*.9); x.stroke(); x.restore(); });
+    x.strokeStyle='#1d5a32'; x.lineWidth=14; x.lineCap='round'; x.beginPath(); x.moveTo(0,0); x.lineTo(0,110); x.stroke();
+    x.strokeStyle='#7a5532'; x.lineWidth=5; for(let i=0;i<9;i++){ x.beginPath(); x.moveTo(0,110); x.bezierCurveTo((i-4)*30,150,(i-4)*55,190,(i-4)*70,230+(i%3)*14); x.stroke(); }
+    x.restore();
+    x.textAlign='center'; x.fillStyle='#1d3b26'; x.font='italic 800 118px "Plus Jakarta Sans", sans-serif'; x.fillText('Viva Cannabis',512,940);
+    return c;
+  },
+  ideia(){
+    const c=makeCanvas(), x=c.getContext('2d');
+    x.fillStyle='#1E0F29'; x.beginPath(); x.roundRect(80,170,864,684,90); x.fill();
+    x.strokeStyle='#FF5A1F'; x.lineWidth=12; x.setLineDash([30,22]); x.beginPath(); x.roundRect(120,210,784,604,64); x.stroke(); x.setLineDash([]);
+    x.textAlign='center'; x.fillStyle='#fff'; x.font='800 120px "Plus Jakarta Sans", sans-serif'; x.fillText('SUA IDEIA',512,440);
+    x.fillStyle='#FF5A1F'; x.font='italic 800 108px "Plus Jakarta Sans", sans-serif'; x.fillText('vira estampa',512,570);
+    asterisk(x,512,690,58,'#10B981',26);
+    return c;
+  }
+};
+
+function setArtImage(img, name, isDefault){
+  state.art.img=img; state.art.name=name; state.art.isDefault=!!isDefault;
+  S.emit('art');
+}
+function loadDefaultArt(kind='default'){ setArtImage(ARTS[kind](), null, true); }
+
+/* ---------- Render dos cards ---------- */
+function productCard(p){
+  const b=document.createElement('button'); b.type='button'; b.className='pcard rv'+(p.type==='mug'?' mug':''); b.dataset.pid=p.id;
+  b.innerHTML=`<div class="ph"><span class="tag ${p.tagClass}">${p.tag}</span><img src="${p.img}" alt="${p.alt}" loading="lazy" width="660" height="550"><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
+  <div class="bd"><h3>${p.name}</h3><p class="desc">${p.desc}</p>
+  <div class="meta"><div class="price"><small>${p.type==='mug'?'a partir de':'a partir de'}</small><b>${brl(p.price)}</b></div><span class="cta-l">Ver detalhes →</span></div></div>`;
+  b.addEventListener('click',()=>openProduct(p.id));
+  return b;
+}
+PRODUCTS.filter(p=>p.type==='shirt').forEach(p=>$('#gridShirts').append(productCard(p)));
+PRODUCTS.filter(p=>p.type==='mug').forEach(p=>$('#gridMugs').append(productCard(p)));
+COLLECTIONS.forEach(c=>{
+  const b=document.createElement('button'); b.type='button'; b.className='ccard rv';
+  b.innerHTML=`<img src="${c.img}" alt="" loading="lazy" style="object-position:${c.imgPos}"><span class="play"><svg><use href="#i-play"/></svg></span>
+  <div class="ct"><span class="chip">${c.chip}</span><h3>${c.name}</h3><p>${c.teaser}</p><span class="wa">Ver vídeo e história <svg><use href="#i-arrow"/></svg></span></div>`;
+  b.addEventListener('click',()=>openCollection(c.id));
+  $('#gridCollections').append(b);
+});
+
+/* ---------- Preços ---------- */
+function tierFor(q){ let t=CONFIG.tiers[0]; CONFIG.tiers.forEach(x=>{ if(q>=x.min) t=x; }); return t; }
+function currentModel(){ return byId(state.product==='shirt'?state.shirtModel:state.mugModel); }
+function calc(){
+  const m=currentModel(), extra=state.side==='ambos'?CONFIG.extraBothSides[state.product]:0;
+  const unit=m.price+extra, t=tierFor(state.qty), unitOff=unit*(1-t.off);
+  return { m, extra, unit, off:t.off, unitOff, total:unitOff*state.qty, saved:(unit-unitOff)*state.qty };
+}
+
+/* ---------- Modais ---------- */
+function openDialog(d){ document.documentElement.classList.add('lock'); d.showModal(); }
+function closeDialog(d){ d.close(); }
+$$('dialog').forEach(d=>{
+  d.addEventListener('close',()=>{ document.documentElement.classList.remove('lock'); const v=$('video',d); if(v){ v.pause(); } });
+  d.addEventListener('click',e=>{ if(e.target===d || e.target.closest('[data-close]')) closeDialog(d); });
+});
+
+let pdCurrent=null;
+function openProduct(id){
+  const p=byId(id); pdCurrent=p;
+  $('#pdImg').src=p.img; $('#pdImg').alt=p.alt;
+  $('#pdChip').textContent=p.type==='shirt'?'Feito para vestir':'Feito para sentir';
+  $('#pdChip').style.cssText=p.type==='shirt'?'background:var(--coral-soft);color:var(--coral-2)':'';
+  $('#pdTitle').textContent=p.name; $('#pdSub').textContent=p.desc;
+  const tabs = p.type==='shirt' ? [['material','Material'],['caimento','Caimento'],['precos','Preços']] : [['material','Material'],['medidas','Medidas & cuidados'],['precos','Preços']];
+  const li = arr => `<ul class="spec">${arr.map(t=>`<li><svg><use href="#i-check"/></svg><span>${t}</span></li>`).join('')}</ul>`;
+  const extra=CONFIG.extraBothSides[p.type];
+  const priceTab = `<table class="ptab">${CONFIG.tiers.map((t,i)=>{ const nx=CONFIG.tiers[i+1]; const lab = nx?`${t.min} a ${nx.min-1} un.`:`${t.min}+ un.`; return `<tr><td>${lab}${t.off?`<span class="off">-${Math.round(t.off*100)}%</span>`:''}</td><td>${brl(p.price*(1-t.off))}<small style="font:500 11px var(--f-ui);color:var(--muted)"> /un</small></td></tr>`; }).join('')}</table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Estampa nos dois lados: + ${brl(extra)} por unidade. Valores de referência, confirmados no WhatsApp após conferir a arte.</p>`;
+  $('#pdTabs').innerHTML = tabs.map(([k,l],i)=>`<button role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i===0}" data-tab="${k}">${l}</button>`).join('');
+  $('#pdPanels').innerHTML = tabs.map(([k],i)=>`<div class="tabpanel${i===0?' on':''}" role="tabpanel" id="panel-${k}" aria-labelledby="tab-${k}">${k==='precos'?priceTab:li(p[k])}</div>`).join('');
+  openDialog($('#dlgProduct')); $('#dlgProduct .dlg-scroll').scrollTop=0;
+}
+$('#pdTabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]'); if(!b) return;
+  $$('#pdTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('#pdPanels .tabpanel').forEach(x=>x.classList.toggle('on',x.id==='panel-'+b.dataset.tab));
+});
+$('#pdStudio').addEventListener('click',()=>{
+  const p=pdCurrent; closeDialog($('#dlgProduct'));
+  if(p.type==='shirt') state.shirtModel=p.id; else state.mugModel=p.id;
+  setProduct(p.type); goStudio();
+});
+$('#pdWpp').addEventListener('click',()=>openWpp(`Olá, Sublima Sublime! 👋\nTenho interesse em *${pdCurrent.name}* (a partir de ${brl(pdCurrent.price)}). Pode me tirar umas dúvidas?`));
+
+let clCurrent=null;
+function openCollection(id){
+  const c=COLLECTIONS.find(x=>x.id===id); clCurrent=c;
+  $('#clChip').textContent=c.chip; $('#clTitle').textContent=c.name; $('#clQuote').textContent=c.quote;
+  $('#clStory').innerHTML=c.story.map(p=>`<p>${p}</p>`).join('');
+  $('#clPieces').innerHTML=c.pieces.map(p=>`<span>${p}</span>`).join('');
+  const v=$('#clVideo'), box=$('#clVideoBox');
+  box.style.backgroundImage=`url("${c.poster}")`;
+  v.poster=c.poster; v.style.opacity='1';
+  v.onerror=()=>{ v.style.opacity='0'; };
+  if(v.getAttribute('src')!==c.video){ v.src=c.video; v.load(); }
+  openDialog($('#dlgCollection')); $('#dlgCollection .dlg-scroll').scrollTop=0;
+  const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{});
+}
+$('#clVideo').addEventListener('error',()=>{ $('#clVideo').style.opacity='0'; },true);
+$('#clStudio').addEventListener('click',()=>{
+  const c=clCurrent; closeDialog($('#dlgCollection'));
+  state.collection=c.name;
+  clearUpload(true);
+  loadDefaultArt(c.art);
+  goStudio();
+  toast(c.id==='ideia'?'Agora é com você: envie sua arte no passo 4 ✨':`Estampa ${c.name} aplicada no 3D ✨`);
+});
+$('#clWpp').addEventListener('click',()=>openWpp(`Olá, Sublima Sublime! 👋\nVi a coleção *${clCurrent.name}* no site e quero pedir essa estampa.\nPode me mostrar as opções de camiseta e caneca?`));
+
+/* ---------- WhatsApp ---------- */
+function openWpp(msg){ window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank','noopener'); }
+$$('[data-wpp]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); openWpp('Olá, Sublima Sublime! 👋 Vim pelo site e quero personalizar um produto.'); }));
+$('#checkout').addEventListener('click',()=>{
+  const c=calc(), sideTxt={frente:'Frente',verso:'Verso',ambos:'Frente e Verso'}[state.side];
+  const cor = state.product==='shirt' ? CONFIG.shirtColors[state.shirtColor].name : `${colorName(state.mugHue, 100-state.mugY*100)} (${state.mugHex})`;
+  const arq = state.art.name ? `${state.art.name} (vou anexar aqui na conversa)` : (state.collection ? `Estampa da coleção ${state.collection}` : 'Ainda não enviei, vou mandar aqui na conversa');
+  const lines = [
+    'Olá, Sublima Sublime! 👋 Montei meu pedido no Estúdio 3D:','',
+    `🛍️ *Produto:* ${c.m.name}`,
+    `🎨 *Cor:* ${cor}`,
+    `🖨️ *Lado:* ${sideTxt}`,
+    `📎 *Arquivo enviado:* ${arq}`,
+    `🔢 *Quantidade:* ${state.qty} un.`,
+    `💲 *Valor unitário:* ${brl(c.unitOff)}${c.off?` (${Math.round(c.off*100)}% OFF)`:''}`,
+    `✅ *Valor Total:* ${brl(c.total)}`,'',
+    `Ajustes da arte: tamanho ${Math.round(state.art.scale*100)}%, posição ${state.art.x}/${state.art.y}, rotação ${state.art.rot}°.`
+  ];
+  if(state.collection) lines.push(`Coleção: ${state.collection}`);
+  lines.push('','Pode confirmar prazo e forma de entrega?');
+  openWpp(lines.join('\n'));
+});
+
+/* ---------- Estúdio: UI ---------- */
+function goStudio(){ $('#estudio').scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); S.loadEngine&&S.loadEngine(); }
+$$('[data-go-studio]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); goStudio(); }));
+
+function renderModels(){
+  const list=PRODUCTS.filter(p=>p.type===state.product), sel=state.product==='shirt'?state.shirtModel:state.mugModel;
+  $('#models').innerHTML=list.map(p=>`<button type="button" class="opt" data-model="${p.id}" aria-pressed="${p.id===sel}"><b>${p.name}</b><small>${brl(p.price)}</small></button>`).join('');
+}
+$('#models').addEventListener('click',e=>{
+  const b=e.target.closest('[data-model]'); if(!b) return;
+  if(state.product==='shirt') state.shirtModel=b.dataset.model; else state.mugModel=b.dataset.model;
+  renderModels(); refresh(); S.emit('model');
+});
+function setProduct(type){
+  state.product=type;
+  $$('[data-product]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.product===type));
+  $('#shirtColors').hidden=type!=='shirt'; $('#mugColors').hidden=type!=='mug';
+  renderModels(); refresh(); S.emit('product');
+  const v=state.side==='verso'?'verso':'frente'; setActiveView(v); S.view(v);
+}
+$$('[data-product]').forEach(b=>b.addEventListener('click',()=>setProduct(b.dataset.product)));
+
+$$('#shirtColors .sw').forEach(b=>b.addEventListener('click',()=>{
+  state.shirtColor=b.dataset.color; $$('#shirtColors .sw').forEach(x=>x.setAttribute('aria-pressed',x===b)); refresh(); S.emit('color');
+}));
+
+/* Barra HDR: X = matiz (0–360°), Y = tonalidade (branco → cor pura → preto) */
+const spec=$('#spectrum'), thumb=$('#specThumb');
+function setMug(h,y,exact){
+  state.mugHue=clamp(h,0,360); state.mugY=clamp(y,0,1);
+  state.mugHex=exact||hslToHex(state.mugHue%360,100,100-state.mugY*100);
+  thumb.style.left=(state.mugHue/360*100)+'%'; thumb.style.top=(state.mugY*100)+'%'; thumb.style.setProperty('--c',state.mugHex);
+  spec.setAttribute('aria-valuenow',Math.round(state.mugHue)); spec.setAttribute('aria-valuetext',colorName(state.mugHue,100-state.mugY*100)+' '+state.mugHex);
+  $('#hexTxt').textContent=state.mugHex; $('#hexDot').style.setProperty('--c',state.mugHex);
+  refresh(); S.emit('color');
+}
+function specPick(e){ const r=spec.getBoundingClientRect(); setMug((e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height); }
+spec.addEventListener('pointerdown',e=>{ spec.setPointerCapture(e.pointerId); spec.classList.add('drag'); specPick(e); });
+spec.addEventListener('pointermove',e=>{ if(spec.hasPointerCapture(e.pointerId)) specPick(e); });
+['pointerup','pointercancel'].forEach(t=>spec.addEventListener(t,()=>spec.classList.remove('drag')));
+spec.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key]; if(!d) return;
+  e.preventDefault(); setMug(state.mugHue+d[0],state.mugY+d[1]);
+});
+$$('.qc').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.hsl){ const [h,y]=b.dataset.hsl.split(',').map(Number); setMug(h,y); }
+  else { const {h,l}=hexToHsl(b.dataset.hex); setMug(h,(100-l)/100,b.dataset.hex.toUpperCase()); }
+}));
+
+$$('[data-side]').forEach(b=>b.addEventListener('click',()=>{
+  state.side=b.dataset.side; $$('[data-side]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  refresh(); S.emit('side'); setActiveView(state.side==='verso'?'verso':'frente'); S.view(state.side==='verso'?'verso':'frente');
+}));
+
+function setActiveView(v){ $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v)); }
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>{ setActiveView(b.dataset.view); S.view(b.dataset.view); }));
+
+/* Upload */
+const MAX=15*1024*1024;
+function clearUpload(silent){ $('#fileBox').classList.remove('show'); $('#fileInput').value=''; if(!silent){ state.collection=null; loadDefaultArt(); } }
+function handleFile(f){
+  if(!f) return;
+  const okType=/image\/(png|jpeg|svg\+xml)/.test(f.type)||/\.(png|jpe?g|svg)$/i.test(f.name);
+  if(!okType){ toast('Formato não suportado. Use PNG, JPEG ou SVG.'); return; }
+  if(f.size>MAX){ toast('Arquivo acima de 15 MB. Manda pelo WhatsApp que a gente ajuda.'); return; }
+  const isSvg=f.type==='image/svg+xml'||/\.svg$/i.test(f.name);
+  const done=(url)=>{
+    const img=new Image(); img.decoding='async';
+    img.onload=()=>{
+      state.collection=null; setArtImage(img,f.name,false);
+      $('#fileName').textContent=f.name; $('#fileInfo').textContent=`${(f.size/1024).toFixed(0)} KB · ${img.naturalWidth}×${img.naturalHeight}px · aplicada no 3D`;
+      $('#fileThumb').style.backgroundImage=`url("${url}")`; $('#fileBox').classList.add('show');
+      toast('Arte aplicada no 3D ✨');
+    };
+    img.onerror=()=>toast('Não consegui ler esse arquivo. Tenta outro?');
+    img.src=url;
+  };
+  if(isSvg){
+    f.text().then(txt=>{
+      const doc=new DOMParser().parseFromString(txt,'image/svg+xml'); const svg=doc.documentElement;
+      if(svg.nodeName.toLowerCase()!=='svg'){ toast('SVG inválido.'); return; }
+      $$('script,foreignObject',doc).forEach(n=>n.remove());
+      if(!svg.getAttribute('width')||/%$/.test(svg.getAttribute('width'))){
+        const vb=(svg.getAttribute('viewBox')||'0 0 1024 1024').split(/[\s,]+/).map(Number); const r=(vb[3]||1)/(vb[2]||1);
+        svg.setAttribute('width',1024); svg.setAttribute('height',Math.round(1024*r));
+      }
+      done(URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'})));
+    });
+  } else done(URL.createObjectURL(f));
+}
+$('#fileInput').addEventListener('change',e=>handleFile(e.target.files[0]));
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{ e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
+$('#fileRemove').addEventListener('click',()=>clearUpload(false));
+
+/* Sliders da arte */
+const R={scale:$('#rScale'),x:$('#rX'),y:$('#rY'),rot:$('#rRot')};
+function paintRange(r){ r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'); }
+function syncSliders(){
+  state.art.scale=R.scale.value/100; state.art.x=+R.x.value; state.art.y=+R.y.value; state.art.rot=+R.rot.value;
+  $('#oScale').textContent=R.scale.value+'%'; $('#oX').textContent=R.x.value; $('#oY').textContent=R.y.value; $('#oRot').textContent=R.rot.value+'°';
+  Object.values(R).forEach(paintRange); S.emit('art');
+}
+Object.values(R).forEach(r=>r.addEventListener('input',syncSliders));
+$('#resetArt').addEventListener('click',()=>{ R.scale.value=100; R.x.value=0; R.y.value=0; R.rot.value=0; syncSliders(); });
+
+/* Quantidade */
+const qInput=$('#qInput');
+function setQty(q){ state.qty=clamp(Math.round(+q||1),1,999); qInput.value=state.qty; refresh(); }
+$('#qMinus').addEventListener('click',()=>setQty(state.qty-1));
+$('#qPlus').addEventListener('click',()=>setQty(state.qty+1));
+qInput.addEventListener('input',()=>{ if(qInput.value!=='') setQty(qInput.value); });
+qInput.addEventListener('blur',()=>setQty(qInput.value));
+$$('[data-q]').forEach(b=>b.addEventListener('click',()=>setQty(b.dataset.q)));
+$('#tiers').innerHTML=CONFIG.tiers.map(t=>`<div class="tier" data-min="${t.min}"><b>${t.off?'-'+Math.round(t.off*100)+'%':'—'}</b>${t.min}+ un.</div>`).join('');
+
+/* Atualiza preço e resumo */
+function refresh(){
+  const c=calc();
+  $('#modelPrice').textContent=brl(c.m.price)+'/un';
+  $('#sideExtra').textContent='Os dois lados: + '+brl(CONFIG.extraBothSides[state.product]);
+  const cor=state.product==='shirt'?CONFIG.shirtColors[state.shirtColor].name:colorName(state.mugHue,100-state.mugY*100);
+  $('#colorName').textContent=cor;
+  $('#sProd').textContent=c.m.name;
+  $('#sColor').textContent=cor+' · '+{frente:'Frente',verso:'Verso',ambos:'Frente e verso'}[state.side];
+  $('#sUnit').innerHTML=c.off?`<s style="opacity:.55;font-weight:500">${brl(c.unit)}</s> ${brl(c.unitOff)}`:brl(c.unit);
+  $('#sDisc').textContent=c.off?`-${Math.round(c.off*100)}% · economia de ${brl(c.saved)}`:'—';
+  $('#sTotal').textContent=brl(c.total);
+  $$('.tier').forEach(t=>t.classList.toggle('on',+t.dataset.min===tierFor(state.qty).min));
+  const next=CONFIG.tiers.find(t=>t.min>state.qty);
+  $('#nudge').innerHTML = next ? `<svg><use href="#i-spark"/></svg><span>Faltam <b>${next.min-state.qty} un.</b> para ganhar <b>${Math.round(next.off*100)}% OFF</b> em todas as peças.</span>` : `<svg><use href="#i-check"/></svg><span>Você está no desconto máximo de <b>${Math.round(c.off*100)}% OFF</b>. 🎉</span>`;
+  const lp=$('#livePrice'); if(lp) lp.innerHTML=`<small>Total</small>${brl(c.total)}`;
+}
+const lp=document.createElement('div'); lp.className='live-price'; lp.id='livePrice'; $('.stage-top').append(lp);
+
+/* ---------- Header, menu, reveal, magnetic ---------- */
+const header=$('header.site');
+addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>8),{passive:true});
+const burger=$('.burger'), mnav=$('#mnav');
+burger.addEventListener('click',()=>{ const o=burger.getAttribute('aria-expanded')!=='true'; burger.setAttribute('aria-expanded',o); mnav.classList.toggle('open',o); });
+$$('a',mnav).forEach(a=>a.addEventListener('click',()=>{ burger.setAttribute('aria-expanded','false'); mnav.classList.remove('open'); }));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{rootMargin:'0px 0px -8% 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+
+if(finePointer && !reduceMotion){
+  $$('.magnetic').forEach(el=>{
+    el.addEventListener('pointermove',e=>{ const r=el.getBoundingClientRect(); const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2); el.style.transform=`translate(${dx*.18}px,${dy*.28}px)`; });
+    el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
+  });
+}
+$('#ano').textContent=new Date().getFullYear();
+
+/* ---------- Início ---------- */
+setMug(0,0);
+renderModels(); syncSliders(); refresh();
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(()=>{ if(state.art.isDefault && !state.collection) loadDefaultArt(); });
+loadDefaultArt();
+})();
+</script>
+
+<!-- =========================================================
+     MOTOR 3D (Three.js) · camiseta inflada com estampa curva
+     e caneca de cerâmica com faixa de sublimação 360°
+     ========================================================= -->
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const S = window.SUBLIMA, st = S.state;
+const stage = document.getElementById('stage');
+const loading = document.getElementById('stageLoading');
+let started = false;
+
+function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
+
+S.loadEngine = () => { if(!started) start(); };
+const obs = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) { S.loadEngine(); } },{rootMargin:'600px 0px'});
+obs.observe(stage);
+
+function start(){
+  started = true; obs.disconnect();
+  if(!hasWebGL()){ loading.innerHTML='<div>Seu navegador não suporta 3D.<br>Você ainda pode montar o pedido ao lado e finalizar no WhatsApp.</div>'; return; }
+
+  /* ---- Renderer / cena ---- */
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0.35, 10);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.enablePan = false; controls.minDistance = 5.5; controls.maxDistance = 15;
+  controls.minPolarAngle = 0.35; controls.maxPolarAngle = Math.PI - 0.5;
+  controls.rotateSpeed = 0.9;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cfe6, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(3.5, 5, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffe9df, 0.85); rim.position.set(-3.5, 5, -6); scene.add(rim);
+  const back = new THREE.DirectionalLight(0xffffff, 0.55); back.position.set(4, 2, -5); scene.add(back);
+  const fill = new THREE.DirectionalLight(0xe6e0ff, 0.35); fill.position.set(-6, -1, 4); scene.add(fill);
+
+  /* sombra de contato */
+  const shCanvas = document.createElement('canvas'); shCanvas.width = shCanvas.height = 256;
+  { const x = shCanvas.getContext('2d'), g = x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'rgba(30,15,41,.42)'); g.addColorStop(.55,'rgba(30,15,41,.14)'); g.addColorStop(1,'rgba(30,15,41,0)'); x.fillStyle=g; x.fillRect(0,0,256,256); }
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(shCanvas), transparent:true, depthWrite:false }));
+  shadow.rotation.x = -Math.PI/2; scene.add(shadow);
+
+  /* textura de malha (relevo do tecido) */
+  const knit = document.createElement('canvas'); knit.width = knit.height = 256;
+  { const x = knit.getContext('2d'), id = x.createImageData(256,256);
+    for(let j=0;j<256;j++) for(let i=0;i<256;i++){ const k=(j*256+i)*4; const rib = 128 + 50*Math.sin(i*Math.PI/2) + 18*Math.sin(j*Math.PI/3+ (i%4<2?0:1.5)); const v = rib + (Math.random()-.5)*46; id.data[k]=id.data[k+1]=id.data[k+2]=Math.max(0,Math.min(255,v)); id.data[k+3]=255; }
+    x.putImageData(id,0,0); }
+  const knitTex = new THREE.CanvasTexture(knit); knitTex.wrapS = knitTex.wrapT = THREE.RepeatWrapping; knitTex.repeat.set(14,14);
+
+  /* ================= CAMISETA ================= */
+  function shirtShape(){
+    const s = new THREE.Shape();
+    s.moveTo(-0.40, 1.50);
+    s.bezierCurveTo(-0.62,1.46,-0.85,1.40,-1.00,1.30);
+    s.bezierCurveTo(-1.25,1.16,-1.50,0.92,-1.66,0.70);
+    s.bezierCurveTo(-1.56,0.56,-1.42,0.44,-1.30,0.38);
+    s.bezierCurveTo(-1.16,0.44,-1.04,0.54,-0.98,0.62);
+    s.bezierCurveTo(-0.93,0.10,-0.98,-0.80,-1.00,-1.42);
+    s.quadraticCurveTo(-1.01,-1.54,-0.92,-1.55);
+    s.bezierCurveTo(-0.30,-1.60,0.30,-1.60,0.92,-1.55);
+    s.quadraticCurveTo(1.01,-1.54,1.00,-1.42);
+    s.bezierCurveTo(0.98,-0.80,0.93,0.10,0.98,0.62);
+    s.bezierCurveTo(1.04,0.54,1.16,0.44,1.30,0.38);
+    s.bezierCurveTo(1.42,0.44,1.56,0.56,1.66,0.70);
+    s.bezierCurveTo(1.50,0.92,1.25,1.16,1.00,1.30);
+    s.bezierCurveTo(0.85,1.40,0.62,1.46,0.40,1.50);
+    s.bezierCurveTo(0.30,1.20,-0.30,1.20,-0.40,1.50);
+    return s;
+  }
+  const SHIRT = { minX:-1.72, maxX:1.72, minY:-1.64, maxY:1.56 };
+  SHIRT.W = SHIRT.maxX - SHIRT.minX; SHIRT.H = SHIRT.maxY - SHIRT.minY;
+
+  /* "Infla" a silhueta: malha com relevo arredondado, frente e costas costuradas na borda */
+  function buildShirtGeometry(){
+    const poly = shirtShape().getSpacedPoints(420); poly.pop();
+    const n = poly.length;
+    const NX = 120, NY = 112, H = 0.30, D = 0.62;
+    const nodes = new Array((NX+1)*(NY+1));
+    const inside = (px,py) => { let c=false; for(let i=0,j=n-1;i<n;j=i++){ const a=poly[i], b=poly[j]; if(((a.y>py)!==(b.y>py)) && (px < (b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)) c=!c; } return c; };
+    const closest = (px,py) => { let best=1e9,bx=0,by=0; for(let i=0;i<n;i++){ const a=poly[i], b=poly[(i+1)%n]; const dx=b.x-a.x, dy=b.y-a.y; let t=((px-a.x)*dx+(py-a.y)*dy)/(dx*dx+dy*dy); t=t<0?0:t>1?1:t; const cx=a.x+t*dx, cy=a.y+t*dy, d=(px-cx)**2+(py-cy)**2; if(d<best){best=d;bx=cx;by=cy;} } return [Math.sqrt(best),bx,by]; };
+    for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){
+      const x = SHIRT.minX + SHIRT.W*i/NX, y = SHIRT.minY + SHIRT.H*j/NY;
+      nodes[j*(NX+1)+i] = { x, y, in: inside(x,y) };
+    }
+    const idx = (i,j) => j*(NX+1)+i;
+    for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){
+      const nd = nodes[idx(i,j)];
+      if(nd.in){ const [d] = closest(nd.x,nd.y); const t=Math.min(d/D,1); let h = H*Math.sqrt(1-(1-t)*(1-t)); h *= 1 + 0.35*Math.exp(-(nd.x*nd.x)/0.5)*Math.max(0,Math.min(1,(0.75-nd.y))); nd.h=h; nd.ok=true; }
+      else {
+        let near=false; for(let b=-1;b<=1&&!near;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii>=0&&jj>=0&&ii<=NX&&jj<=NY&&nodes[idx(ii,jj)].in){ near=true; break; } }
+        if(near){ const [,cx,cy] = closest(nd.x,nd.y); nd.x=cx; nd.y=cy; nd.h=0; nd.ok=true; }
+      }
+    }
+    const make = (sign) => {
+      const pos=[], uv=[], ind=[], map=new Map();
+      const vid = (k) => { if(map.has(k)) return map.get(k); const nd=nodes[k]; const v=pos.length/3; pos.push(nd.x, nd.y, sign*nd.h); uv.push((nd.x-SHIRT.minX)/SHIRT.W,(nd.y-SHIRT.minY)/SHIRT.H); map.set(k,v); return v; };
+      for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){
+        const a=idx(i,j), b=idx(i+1,j), c=idx(i+1,j+1), d=idx(i,j+1);
+        const q=[a,b,c,d].map(k=>nodes[k]);
+        if(!q.every(o=>o.ok) || !q.some(o=>o.in)) continue;
+        const A=vid(a),B=vid(b),C=vid(c),Dd=vid(d);
+        if(sign>0){ ind.push(A,B,C, A,C,Dd); } else { ind.push(A,C,B, A,Dd,C); }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+      g.setIndex(ind); g.computeVertexNormals();
+      return g;
+    };
+    return { front: make(1), back: make(-1) };
+  }
+
+  const shirtGroup = new THREE.Group(); scene.add(shirtGroup);
+  const geo = buildShirtGeometry();
+  const fabric = new THREE.MeshPhysicalMaterial({ color:0x1d1c20, roughness:0.88, metalness:0, sheen:0.35, sheenRoughness:0.8, sheenColor:new THREE.Color(0x6a6470), bumpMap:knitTex, bumpScale:0.9 });
+  shirtGroup.add(new THREE.Mesh(geo.front, fabric), new THREE.Mesh(geo.back, fabric));
+
+  /* gola em ribana */
+  const neck = new THREE.CubicBezierCurve3(new THREE.Vector3(0.40,1.50,0), new THREE.Vector3(0.30,1.20,0), new THREE.Vector3(-0.30,1.20,0), new THREE.Vector3(-0.40,1.50,0));
+  const collar = new THREE.Mesh(new THREE.TubeGeometry(neck, 48, 0.05, 14, false), fabric);
+  collar.scale.z = 1.4; shirtGroup.add(collar);
+
+  /* estampa: canvas que cobre a silhueta inteira (UV planar), segue a curvatura do tecido */
+  const SH_CW = 2048, SH_CH = Math.round(2048*SHIRT.H/SHIRT.W), SH_PPU = SH_CW/SHIRT.W;
+  const mkCanvasTex = (w,h) => { const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return { c, ctx:c.getContext('2d'), t }; };
+  const shFront = mkCanvasTex(SH_CW, SH_CH), shBack = mkCanvasTex(SH_CW, SH_CH);
+  const decalMat = (tex) => new THREE.MeshStandardMaterial({ map:tex, transparent:true, roughness:0.82, metalness:0, bumpMap:knitTex, bumpScale:0.5, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4, depthWrite:false });
+  const decalFront = new THREE.Mesh(geo.front, decalMat(shFront.t));
+  const decalBack  = new THREE.Mesh(geo.back,  decalMat(shBack.t));
+  decalFront.renderOrder = decalBack.renderOrder = 2;
+  shirtGroup.add(decalFront, decalBack);
+
+  function drawShirt(target, mirrored){
+    const { ctx, c, t } = target; ctx.clearRect(0,0,c.width,c.height);
+    ctx.save();
+    if(mirrored){ ctx.translate(c.width,0); ctx.scale(-1,1); }
+    const wx = 0 + st.art.x/100*0.55, wy = 0.30 + st.art.y/100*0.80;
+    const px = (wx - SHIRT.minX)*SH_PPU, py = (SHIRT.maxY - wy)*SH_PPU;
+    S.drawArt(ctx, px, py, 1.12*SH_PPU);
+    ctx.restore(); t.needsUpdate = true;
+  }
+
+  /* ================= CANECA ================= */
+  const mugGroup = new THREE.Group(); scene.add(mugGroup);
+  const V = (x,y)=>new THREE.Vector2(x,y);
+  const outerPts = [V(0,-0.95),V(0.70,-0.95),V(0.76,-0.944),V(0.80,-0.915),V(0.816,-0.87),V(0.822,-0.80),V(0.822,0.90),V(0.82,0.935),V(0.81,0.955),V(0.795,0.962)];
+  const innerPts = [V(0.795,0.962),V(0.78,0.958),V(0.768,0.94),V(0.765,0.90),V(0.765,-0.80),V(0.755,-0.845),V(0.72,-0.865),V(0,-0.87)];
+  const ceramic = new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:0.16, metalness:0, clearcoat:1, clearcoatRoughness:0.06, side:THREE.DoubleSide });
+  const innerMat = new THREE.MeshPhysicalMaterial({ color:0xfbfaf7, roughness:0.2, clearcoat:0.8, clearcoatRoughness:0.08, side:THREE.DoubleSide });
+  mugGroup.add(new THREE.Mesh(new THREE.LatheGeometry(outerPts, 160), ceramic));
+  mugGroup.add(new THREE.Mesh(new THREE.LatheGeometry(innerPts, 160), innerMat));
+  const handleCurve = new THREE.CatmullRomCurve3([ new THREE.Vector3(0.70,0.60,0), new THREE.Vector3(1.10,0.70,0), new THREE.Vector3(1.40,0.44,0), new THREE.Vector3(1.45,0.0,0), new THREE.Vector3(1.30,-0.38,0), new THREE.Vector3(0.98,-0.52,0), new THREE.Vector3(0.70,-0.46,0) ]);
+  const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 80, 0.088, 20, false), ceramic);
+  handle.scale.z = 0.85; mugGroup.add(handle);
+
+  const MUG_R = 0.826, MUG_H = 1.62, MUG_C = 2*Math.PI*MUG_R;
+  const MG_CW = 3072, MG_CH = Math.round(3072*MUG_H/MUG_C), MG_PPU = MG_CW/MUG_C;
+  const mgTex = mkCanvasTex(MG_CW, MG_CH);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(MUG_R, MUG_R, MUG_H, 200, 1, true, -Math.PI, Math.PI*2),
+    new THREE.MeshPhysicalMaterial({ map:mgTex.t, transparent:true, roughness:0.16, clearcoat:1, clearcoatRoughness:0.06, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }));
+  band.position.y = -0.02; band.renderOrder = 2; mugGroup.add(band);
+
+  function drawMug(){
+    const { ctx, c, t } = mgTex; ctx.clearRect(0,0,c.width,c.height);
+    const box = 1.08*MG_PPU, dx = st.art.x/100*0.62*MG_PPU, dy = -st.art.y/100*0.38*MG_PPU, cy = c.height/2 + dy;
+    if(st.side==='frente'||st.side==='ambos') S.drawArt(ctx, c.width/2 + dx, cy, box);
+    if(st.side==='verso'||st.side==='ambos'){ S.drawArt(ctx, dx, cy, box); S.drawArt(ctx, c.width + dx, cy, box); }
+    t.needsUpdate = true;
+  }
+  mugGroup.scale.setScalar(1.42);
+
+  /* ================= Estado → cena ================= */
+  const SHIRT_HEX = { preto:0x1d1c20, branco:0xf6f5f1, cinza:0xaeb1b6 };
+  let dirty = true;
+  function apply(){
+    const isShirt = st.product === 'shirt';
+    shirtGroup.visible = isShirt; mugGroup.visible = !isShirt;
+    if(isShirt){
+      fabric.color.setHex(SHIRT_HEX[st.shirtColor]);
+      fabric.sheen = st.shirtColor==='preto' ? 0.35 : 0.15;
+      fabric.sheenColor.setHex(st.shirtColor==='preto' ? 0x6a6470 : 0xffffff);
+      fabric.envMapIntensity = st.shirtColor==='preto' ? 0.55 : 1.0;
+      fabric.bumpScale = st.shirtColor==='preto' ? 0.9 : 0.35;
+      const m = S.state.shirtModel, fit = { classica:[1,1], oversized:[1.1,1.04], babylook:[.92,.98] }[m] || [1,1];
+      shirtGroup.scale.set(fit[0], fit[1], 1);
+      decalFront.visible = st.side!=='verso'; decalBack.visible = st.side!=='frente';
+      if(decalFront.visible) drawShirt(shFront,false);
+      if(decalBack.visible) drawShirt(shBack,true);
+      shadow.position.y = -1.72*fit[1]; shadow.scale.set(3.6*fit[0], 1.2, 1);
+    } else {
+      ceramic.color.set(st.mugHex);
+      drawMug();
+      shadow.position.y = -0.95*1.42 - 0.005; shadow.scale.set(3.4, 2.4, 1);
+    }
+    dirty = false;
+  }
+  addEventListener('sublima:change', () => { dirty = true; });
+
+  /* ================= Câmera: Frente / Verso / Lateral / 360° ================= */
+  let tween = null;
+  const sph = new THREE.Spherical();
+  function currentSph(){ sph.setFromVector3(camera.position.clone().sub(controls.target)); return sph; }
+  function goTo(theta, phi = 1.48, dur = 900, absolute = false){
+    const s = currentSph(); const from = { t:s.theta, p:s.phi, r:s.radius };
+    let dt = absolute ? theta - from.t : ((theta - from.t + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
+    tween = { from, dt, dp: phi - from.p, dr: 10 - from.r, t0: performance.now(), dur };
+  }
+  addEventListener('sublima:view', e => {
+    const v = e.detail;
+    const ph = st.product==='mug' ? 1.3 : 1.48;
+    if(v==='frente') goTo(0, ph); else if(v==='verso') goTo(Math.PI, ph); else if(v==='lateral') goTo(Math.PI/2, ph-0.06);
+    else if(v==='spin'){ const s=currentSph(); goTo(s.theta + Math.PI*2, ph-0.06, 3600, true); }
+  });
+  const ease = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+
+  /* dica de arraste */
+  const hint = document.getElementById('hint');
+  controls.addEventListener('start', () => { tween = null; hint.classList.add('off'); });
+
+  /* ================= Loop ================= */
+  function resize(){ const w = stage.clientWidth, h = stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect = w/h;
+    camera.fov = w/h < 0.8 ? 36 : 30; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  let visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+  const clock = new THREE.Clock();
+  function loop(){
+    requestAnimationFrame(loop);
+    if(!visible) return;
+    if(dirty) apply();
+    const t = clock.getElapsedTime();
+    if(tween){
+      const k = Math.min((performance.now()-tween.t0)/tween.dur, 1), e = ease(k);
+      sph.set(tween.from.r + tween.dr*e, tween.from.p + tween.dp*e, tween.from.t + tween.dt*e);
+      camera.position.setFromSpherical(sph).add(controls.target);
+      if(k>=1) tween = null;
+    }
+    controls.update();
+    const bob = Math.sin(t*1.2)*0.035;
+    shirtGroup.position.y = bob; mugGroup.position.y = bob*0.6;
+    renderer.render(scene, camera);
+  }
+  apply(); loop();
+  loading.remove();
+  S.snapshot = (type='image/webp', q=.9) => { renderer.render(scene,camera); return renderer.domElement.toDataURL(type,q); };
+  S.setAngle = (theta, phi = 1.45, radius = 10) => { tween = null; if(dirty) apply(); sph.set(radius, phi, theta); camera.position.setFromSpherical(sph).add(controls.target); controls.update(); };
+  S.ready = true;
+  window.dispatchEvent(new Event('sublima:ready'));
+}
+</script>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+</body>
+</html>
