@@ -1,13 +1,13 @@
 # Sublima Sublime · site oficial
 
-Site de página única (`index.html`) com estúdio 3D (Three.js), catálogo de camisetas e canecas, coleções com vídeo e pedido direto no WhatsApp.
+Site de página única (`index.html`) com estúdio de mockup fotorrealista (Canvas 2D + transições CSS 3D, sem bibliotecas externas), catálogo de camisetas e canecas, coleções com vídeo e pedido direto no WhatsApp.
 
 ## Estrutura
 
 ```
 index.html            → site completo (HTML + CSS + JS)
 assets/img/*.webp     → fotos dos produtos e coleções (recortadas de /referencias)
-assets/video/*.mp4    → vídeos em loop das coleções (silenciosos)
+assets/video/*.mp4    → vídeos em loop das coleções (silenciosos; o de "Sua Ideia" é gerado pelo próprio estúdio)
 referencias/          → prints de referência (não são usados pelo site)
 ```
 

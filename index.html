@@ -14,13 +14,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
-</script>
 <style>
 :root{
   --roxo:#1E0F29; --roxo-2:#2C1740; --roxo-3:#4A2A66; --lilas:#EDE6F5;
@@ -124,7 +117,10 @@ header.site.scrolled{border-color:var(--linha);box-shadow:0 6px 24px -18px rgba(
 .hv-caption b{display:block;font:800 22px/1.1 var(--f-title);margin-top:6px}
 .float{position:absolute;z-index:3;background:#fff;color:var(--tinta);border-radius:20px;box-shadow:var(--sh-2);animation:floaty 6s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-10px)}}
-.f-live{top:18px;right:0;padding:12px 14px;display:flex;align-items:center;gap:10px;font:700 13px/1.15 var(--f-title)}
+.f-live{top:14px;right:-4px;width:150px;padding:8px 8px 12px;display:grid;gap:4px;font:800 13px/1.15 var(--f-title)}
+.f-live canvas{width:134px;height:116px;border-radius:14px;background:radial-gradient(120% 90% at 50% 30%,#fff,#F1EAE2 60%,#E4DAEA)}
+.f-live>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 4px}
+.f-live small{display:block;width:100%;font:600 11px/1.25 var(--f-ui);color:var(--muted)}
 .f-live .dot{width:10px;height:10px;border-radius:50%;background:var(--salvia);box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
 .f-mug{left:-4px;bottom:64px;width:172px;padding:8px;animation-delay:-2s}
@@ -182,9 +178,11 @@ section.blk{padding:72px 0}
 .studio .sec-head p{color:#CDBEDB}
 .studio-grid{display:grid;gap:16px;align-items:start}
 .stage-wrap{position:sticky;top:calc(var(--header-h) + 6px);z-index:5}
-.stage{position:relative;height:min(44vh,440px);min-height:290px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:none}
-.stage canvas{width:100%!important;height:100%!important;cursor:grab}
-.stage canvas:active{cursor:grabbing}
+.stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
+.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;perspective:1700px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mock.grab{cursor:grabbing}
+.turn{display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
+.turn canvas{grid-area:1/1;display:none;backface-visibility:hidden}
 .stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .stage .hint.off{opacity:0}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
@@ -495,7 +493,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
         <img src="assets/img/casal-florescer.webp" alt="Casal vestindo camisetas da coleção Florescer, uma branca e uma preta com estampa de semente brotando" width="660" height="825" fetchpriority="high">
         <div class="hv-caption"><small>Coleção Florescer</small><b>Estampa com atitude.</b></div>
       </div>
-      <div class="float f-live"><span class="dot"></span><span>Prévia 3D<br><small style="font:600 11px/1 var(--f-ui);color:var(--muted)">em tempo real</small></span></div>
+      <a class="float f-live" href="#estudio" data-go-studio style="text-decoration:none"><canvas id="heroMug" width="240" height="208" aria-label="Prévia ao vivo de caneca personalizada girando"></canvas><span><span class="dot"></span> Prévia ao vivo<small>gire, mude a cor, envie sua arte</small></span></a>
       <a class="float f-mug" href="#canecas" style="text-decoration:none">
         <img src="assets/img/canecas-cannabis.webp" alt="Canecas personalizadas de cerâmica" loading="lazy">
         <p>Canecas 325 ml<b>a partir de R$ 39,90</b></p>
@@ -538,21 +536,20 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 <section class="studio" id="estudio">
   <div class="wrap">
     <div class="sec-head rv">
-      <div><span class="eyebrow">Estúdio 3D · ao vivo</span><h2 style="margin-top:14px">Monte, gire e<br><em style="color:var(--coral)">peça na hora.</em></h2></div>
+      <div><span class="eyebrow">Estúdio de mockup · ao vivo</span><h2 style="margin-top:14px">Monte, gire e<br><em style="color:var(--coral)">peça na hora.</em></h2></div>
       <p>Escolha o produto, envie sua arte e veja como fica em 360°. O valor atualiza sozinho e o pedido vai pronto pro WhatsApp.</p>
     </div>
 
     <div class="studio-grid">
       <div class="stage-wrap">
         <div class="stage" id="stage">
-          <div class="loading" id="stageLoading"><div><div class="spinner"></div>Carregando o estúdio 3D…</div></div>
           <div class="stage-top">
             <div class="seg" role="group" aria-label="Produto">
               <button type="button" data-product="shirt" aria-pressed="true"><svg><use href="#i-shirt"/></svg>Camiseta<span class="x3d"> 3D</span></button>
               <button type="button" data-product="mug" aria-pressed="false"><svg><use href="#i-mug"/></svg>Caneca<span class="x3d"> 3D</span></button>
             </div>
           </div>
-          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar · pinça para zoom</div>
+          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar</div>
           <div class="views" role="group" aria-label="Ângulo de visão">
             <button type="button" data-view="frente" class="on">Frente</button>
             <button type="button" data-view="verso">Verso</button>
@@ -925,6 +922,7 @@ const ARTS = {
   }
 };
 
+S.makeArt = kind => ARTS[kind]();
 function setArtImage(img, name, isDefault){
   state.art.img=img; state.art.name=name; state.art.isDefault=!!isDefault;
   S.emit('art');
@@ -1060,6 +1058,7 @@ function setProduct(type){
   state.product=type;
   $$('[data-product]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.product===type));
   $('#shirtColors').hidden=type!=='shirt'; $('#mugColors').hidden=type!=='mug';
+  $('[data-view=lateral]').textContent = type==='mug' ? 'Alça' : 'Lateral';
   renderModels(); refresh(); S.emit('product');
   const v=state.side==='verso'?'verso':'frente'; setActiveView(v); S.view(v);
 }
@@ -1207,269 +1206,427 @@ loadDefaultArt();
 </script>
 
 <!-- =========================================================
-     MOTOR 3D (Three.js) · camiseta inflada com estampa curva
-     e caneca de cerâmica com faixa de sublimação 360°
+     MOTOR DE MOCKUP FOTORREALISTA · Canvas 2D + CSS 3D
+     Camiseta com camadas de luz/sombra sobre a estampa e
+     caneca cilíndrica com a arte "abraçando" a cerâmica.
+     Sem bibliotecas externas: carrega instantâneo.
      ========================================================= -->
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
+<script>
+(function(){
+'use strict';
 const S = window.SUBLIMA, st = S.state;
-const stage = document.getElementById('stage');
-const loading = document.getElementById('stageLoading');
-let started = false;
+const TAU = Math.PI*2, OFF = 6000;
+const mk = (w,h) => { const c=document.createElement('canvas'); c.width=w; c.height=h; return c; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
-
-S.loadEngine = () => { if(!started) start(); };
-const obs = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) { S.loadEngine(); } },{rootMargin:'600px 0px'});
-obs.observe(stage);
-
-function start(){
-  started = true; obs.disconnect();
-  if(!hasWebGL()){ loading.innerHTML='<div>Seu navegador não suporta 3D.<br>Você ainda pode montar o pedido ao lado e finalizar no WhatsApp.</div>'; return; }
-
-  /* ---- Renderer / cena ---- */
-  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true, powerPreference:'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
-  stage.prepend(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0.35, 10);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.enablePan = false; controls.minDistance = 5.5; controls.maxDistance = 15;
-  controls.minPolarAngle = 0.35; controls.maxPolarAngle = Math.PI - 0.5;
-  controls.rotateSpeed = 0.9;
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cfe6, 0.35));
-  const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(3.5, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffe9df, 0.85); rim.position.set(-3.5, 5, -6); scene.add(rim);
-  const back = new THREE.DirectionalLight(0xffffff, 0.55); back.position.set(4, 2, -5); scene.add(back);
-  const fill = new THREE.DirectionalLight(0xe6e0ff, 0.35); fill.position.set(-6, -1, 4); scene.add(fill);
-
-  /* sombra de contato */
-  const shCanvas = document.createElement('canvas'); shCanvas.width = shCanvas.height = 256;
-  { const x = shCanvas.getContext('2d'), g = x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'rgba(30,15,41,.42)'); g.addColorStop(.55,'rgba(30,15,41,.14)'); g.addColorStop(1,'rgba(30,15,41,0)'); x.fillStyle=g; x.fillRect(0,0,256,256); }
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(shCanvas), transparent:true, depthWrite:false }));
-  shadow.rotation.x = -Math.PI/2; scene.add(shadow);
-
-  /* textura de malha (relevo do tecido) */
-  const knit = document.createElement('canvas'); knit.width = knit.height = 256;
-  { const x = knit.getContext('2d'), id = x.createImageData(256,256);
-    for(let j=0;j<256;j++) for(let i=0;i<256;i++){ const k=(j*256+i)*4; const rib = 128 + 50*Math.sin(i*Math.PI/2) + 18*Math.sin(j*Math.PI/3+ (i%4<2?0:1.5)); const v = rib + (Math.random()-.5)*46; id.data[k]=id.data[k+1]=id.data[k+2]=Math.max(0,Math.min(255,v)); id.data[k+3]=255; }
-    x.putImageData(id,0,0); }
-  const knitTex = new THREE.CanvasTexture(knit); knitTex.wrapS = knitTex.wrapT = THREE.RepeatWrapping; knitTex.repeat.set(14,14);
-
-  /* ================= CAMISETA ================= */
-  function shirtShape(){
-    const s = new THREE.Shape();
-    s.moveTo(-0.40, 1.50);
-    s.bezierCurveTo(-0.62,1.46,-0.85,1.40,-1.00,1.30);
-    s.bezierCurveTo(-1.25,1.16,-1.50,0.92,-1.66,0.70);
-    s.bezierCurveTo(-1.56,0.56,-1.42,0.44,-1.30,0.38);
-    s.bezierCurveTo(-1.16,0.44,-1.04,0.54,-0.98,0.62);
-    s.bezierCurveTo(-0.93,0.10,-0.98,-0.80,-1.00,-1.42);
-    s.quadraticCurveTo(-1.01,-1.54,-0.92,-1.55);
-    s.bezierCurveTo(-0.30,-1.60,0.30,-1.60,0.92,-1.55);
-    s.quadraticCurveTo(1.01,-1.54,1.00,-1.42);
-    s.bezierCurveTo(0.98,-0.80,0.93,0.10,0.98,0.62);
-    s.bezierCurveTo(1.04,0.54,1.16,0.44,1.30,0.38);
-    s.bezierCurveTo(1.42,0.44,1.56,0.56,1.66,0.70);
-    s.bezierCurveTo(1.50,0.92,1.25,1.16,1.00,1.30);
-    s.bezierCurveTo(0.85,1.40,0.62,1.46,0.40,1.50);
-    s.bezierCurveTo(0.30,1.20,-0.30,1.20,-0.40,1.50);
-    return s;
-  }
-  const SHIRT = { minX:-1.72, maxX:1.72, minY:-1.64, maxY:1.56 };
-  SHIRT.W = SHIRT.maxX - SHIRT.minX; SHIRT.H = SHIRT.maxY - SHIRT.minY;
-
-  /* "Infla" a silhueta: malha com relevo arredondado, frente e costas costuradas na borda */
-  function buildShirtGeometry(){
-    const poly = shirtShape().getSpacedPoints(420); poly.pop();
-    const n = poly.length;
-    const NX = 120, NY = 112, H = 0.30, D = 0.62;
-    const nodes = new Array((NX+1)*(NY+1));
-    const inside = (px,py) => { let c=false; for(let i=0,j=n-1;i<n;j=i++){ const a=poly[i], b=poly[j]; if(((a.y>py)!==(b.y>py)) && (px < (b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)) c=!c; } return c; };
-    const closest = (px,py) => { let best=1e9,bx=0,by=0; for(let i=0;i<n;i++){ const a=poly[i], b=poly[(i+1)%n]; const dx=b.x-a.x, dy=b.y-a.y; let t=((px-a.x)*dx+(py-a.y)*dy)/(dx*dx+dy*dy); t=t<0?0:t>1?1:t; const cx=a.x+t*dx, cy=a.y+t*dy, d=(px-cx)**2+(py-cy)**2; if(d<best){best=d;bx=cx;by=cy;} } return [Math.sqrt(best),bx,by]; };
-    for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){
-      const x = SHIRT.minX + SHIRT.W*i/NX, y = SHIRT.minY + SHIRT.H*j/NY;
-      nodes[j*(NX+1)+i] = { x, y, in: inside(x,y) };
-    }
-    const idx = (i,j) => j*(NX+1)+i;
-    for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){
-      const nd = nodes[idx(i,j)];
-      if(nd.in){ const [d] = closest(nd.x,nd.y); const t=Math.min(d/D,1); let h = H*Math.sqrt(1-(1-t)*(1-t)); h *= 1 + 0.35*Math.exp(-(nd.x*nd.x)/0.5)*Math.max(0,Math.min(1,(0.75-nd.y))); nd.h=h; nd.ok=true; }
-      else {
-        let near=false; for(let b=-1;b<=1&&!near;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii>=0&&jj>=0&&ii<=NX&&jj<=NY&&nodes[idx(ii,jj)].in){ near=true; break; } }
-        if(near){ const [,cx,cy] = closest(nd.x,nd.y); nd.x=cx; nd.y=cy; nd.h=0; nd.ok=true; }
-      }
-    }
-    const make = (sign) => {
-      const pos=[], uv=[], ind=[], map=new Map();
-      const vid = (k) => { if(map.has(k)) return map.get(k); const nd=nodes[k]; const v=pos.length/3; pos.push(nd.x, nd.y, sign*nd.h); uv.push((nd.x-SHIRT.minX)/SHIRT.W,(nd.y-SHIRT.minY)/SHIRT.H); map.set(k,v); return v; };
-      for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){
-        const a=idx(i,j), b=idx(i+1,j), c=idx(i+1,j+1), d=idx(i,j+1);
-        const q=[a,b,c,d].map(k=>nodes[k]);
-        if(!q.every(o=>o.ok) || !q.some(o=>o.in)) continue;
-        const A=vid(a),B=vid(b),C=vid(c),Dd=vid(d);
-        if(sign>0){ ind.push(A,B,C, A,C,Dd); } else { ind.push(A,C,B, A,Dd,C); }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
-      g.setIndex(ind); g.computeVertexNormals();
-      return g;
-    };
-    return { front: make(1), back: make(-1) };
-  }
-
-  const shirtGroup = new THREE.Group(); scene.add(shirtGroup);
-  const geo = buildShirtGeometry();
-  const fabric = new THREE.MeshPhysicalMaterial({ color:0x1d1c20, roughness:0.88, metalness:0, sheen:0.35, sheenRoughness:0.8, sheenColor:new THREE.Color(0x6a6470), bumpMap:knitTex, bumpScale:0.9 });
-  shirtGroup.add(new THREE.Mesh(geo.front, fabric), new THREE.Mesh(geo.back, fabric));
-
-  /* gola em ribana */
-  const neck = new THREE.CubicBezierCurve3(new THREE.Vector3(0.40,1.50,0), new THREE.Vector3(0.30,1.20,0), new THREE.Vector3(-0.30,1.20,0), new THREE.Vector3(-0.40,1.50,0));
-  const collar = new THREE.Mesh(new THREE.TubeGeometry(neck, 48, 0.05, 14, false), fabric);
-  collar.scale.z = 1.4; shirtGroup.add(collar);
-
-  /* estampa: canvas que cobre a silhueta inteira (UV planar), segue a curvatura do tecido */
-  const SH_CW = 2048, SH_CH = Math.round(2048*SHIRT.H/SHIRT.W), SH_PPU = SH_CW/SHIRT.W;
-  const mkCanvasTex = (w,h) => { const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return { c, ctx:c.getContext('2d'), t }; };
-  const shFront = mkCanvasTex(SH_CW, SH_CH), shBack = mkCanvasTex(SH_CW, SH_CH);
-  const decalMat = (tex) => new THREE.MeshStandardMaterial({ map:tex, transparent:true, roughness:0.82, metalness:0, bumpMap:knitTex, bumpScale:0.5, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4, depthWrite:false });
-  const decalFront = new THREE.Mesh(geo.front, decalMat(shFront.t));
-  const decalBack  = new THREE.Mesh(geo.back,  decalMat(shBack.t));
-  decalFront.renderOrder = decalBack.renderOrder = 2;
-  shirtGroup.add(decalFront, decalBack);
-
-  function drawShirt(target, mirrored){
-    const { ctx, c, t } = target; ctx.clearRect(0,0,c.width,c.height);
-    ctx.save();
-    if(mirrored){ ctx.translate(c.width,0); ctx.scale(-1,1); }
-    const wx = 0 + st.art.x/100*0.55, wy = 0.30 + st.art.y/100*0.80;
-    const px = (wx - SHIRT.minX)*SH_PPU, py = (SHIRT.maxY - wy)*SH_PPU;
-    S.drawArt(ctx, px, py, 1.12*SH_PPU);
-    ctx.restore(); t.needsUpdate = true;
-  }
-
-  /* ================= CANECA ================= */
-  const mugGroup = new THREE.Group(); scene.add(mugGroup);
-  const V = (x,y)=>new THREE.Vector2(x,y);
-  const outerPts = [V(0,-0.95),V(0.70,-0.95),V(0.76,-0.944),V(0.80,-0.915),V(0.816,-0.87),V(0.822,-0.80),V(0.822,0.90),V(0.82,0.935),V(0.81,0.955),V(0.795,0.962)];
-  const innerPts = [V(0.795,0.962),V(0.78,0.958),V(0.768,0.94),V(0.765,0.90),V(0.765,-0.80),V(0.755,-0.845),V(0.72,-0.865),V(0,-0.87)];
-  const ceramic = new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:0.16, metalness:0, clearcoat:1, clearcoatRoughness:0.06, side:THREE.DoubleSide });
-  const innerMat = new THREE.MeshPhysicalMaterial({ color:0xfbfaf7, roughness:0.2, clearcoat:0.8, clearcoatRoughness:0.08, side:THREE.DoubleSide });
-  mugGroup.add(new THREE.Mesh(new THREE.LatheGeometry(outerPts, 160), ceramic));
-  mugGroup.add(new THREE.Mesh(new THREE.LatheGeometry(innerPts, 160), innerMat));
-  const handleCurve = new THREE.CatmullRomCurve3([ new THREE.Vector3(0.70,0.60,0), new THREE.Vector3(1.10,0.70,0), new THREE.Vector3(1.40,0.44,0), new THREE.Vector3(1.45,0.0,0), new THREE.Vector3(1.30,-0.38,0), new THREE.Vector3(0.98,-0.52,0), new THREE.Vector3(0.70,-0.46,0) ]);
-  const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 80, 0.088, 20, false), ceramic);
-  handle.scale.z = 0.85; mugGroup.add(handle);
-
-  const MUG_R = 0.826, MUG_H = 1.62, MUG_C = 2*Math.PI*MUG_R;
-  const MG_CW = 3072, MG_CH = Math.round(3072*MUG_H/MUG_C), MG_PPU = MG_CW/MUG_C;
-  const mgTex = mkCanvasTex(MG_CW, MG_CH);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(MUG_R, MUG_R, MUG_H, 200, 1, true, -Math.PI, Math.PI*2),
-    new THREE.MeshPhysicalMaterial({ map:mgTex.t, transparent:true, roughness:0.16, clearcoat:1, clearcoatRoughness:0.06, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }));
-  band.position.y = -0.02; band.renderOrder = 2; mugGroup.add(band);
-
-  function drawMug(){
-    const { ctx, c, t } = mgTex; ctx.clearRect(0,0,c.width,c.height);
-    const box = 1.08*MG_PPU, dx = st.art.x/100*0.62*MG_PPU, dy = -st.art.y/100*0.38*MG_PPU, cy = c.height/2 + dy;
-    if(st.side==='frente'||st.side==='ambos') S.drawArt(ctx, c.width/2 + dx, cy, box);
-    if(st.side==='verso'||st.side==='ambos'){ S.drawArt(ctx, dx, cy, box); S.drawArt(ctx, c.width + dx, cy, box); }
-    t.needsUpdate = true;
-  }
-  mugGroup.scale.setScalar(1.42);
-
-  /* ================= Estado → cena ================= */
-  const SHIRT_HEX = { preto:0x1d1c20, branco:0xf6f5f1, cinza:0xaeb1b6 };
-  let dirty = true;
-  function apply(){
-    const isShirt = st.product === 'shirt';
-    shirtGroup.visible = isShirt; mugGroup.visible = !isShirt;
-    if(isShirt){
-      fabric.color.setHex(SHIRT_HEX[st.shirtColor]);
-      fabric.sheen = st.shirtColor==='preto' ? 0.35 : 0.15;
-      fabric.sheenColor.setHex(st.shirtColor==='preto' ? 0x6a6470 : 0xffffff);
-      fabric.envMapIntensity = st.shirtColor==='preto' ? 0.55 : 1.0;
-      fabric.bumpScale = st.shirtColor==='preto' ? 0.9 : 0.35;
-      const m = S.state.shirtModel, fit = { classica:[1,1], oversized:[1.1,1.04], babylook:[.92,.98] }[m] || [1,1];
-      shirtGroup.scale.set(fit[0], fit[1], 1);
-      decalFront.visible = st.side!=='verso'; decalBack.visible = st.side!=='frente';
-      if(decalFront.visible) drawShirt(shFront,false);
-      if(decalBack.visible) drawShirt(shBack,true);
-      shadow.position.y = -1.72*fit[1]; shadow.scale.set(3.6*fit[0], 1.2, 1);
-    } else {
-      ceramic.color.set(st.mugHex);
-      drawMug();
-      shadow.position.y = -0.95*1.42 - 0.005; shadow.scale.set(3.4, 2.4, 1);
-    }
-    dirty = false;
-  }
-  addEventListener('sublima:change', () => { dirty = true; });
-
-  /* ================= Câmera: Frente / Verso / Lateral / 360° ================= */
-  let tween = null;
-  const sph = new THREE.Spherical();
-  function currentSph(){ sph.setFromVector3(camera.position.clone().sub(controls.target)); return sph; }
-  function goTo(theta, phi = 1.48, dur = 900, absolute = false){
-    const s = currentSph(); const from = { t:s.theta, p:s.phi, r:s.radius };
-    let dt = absolute ? theta - from.t : ((theta - from.t + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
-    tween = { from, dt, dp: phi - from.p, dr: 10 - from.r, t0: performance.now(), dur };
-  }
-  addEventListener('sublima:view', e => {
-    const v = e.detail;
-    const ph = st.product==='mug' ? 1.3 : 1.48;
-    if(v==='frente') goTo(0, ph); else if(v==='verso') goTo(Math.PI, ph); else if(v==='lateral') goTo(Math.PI/2, ph-0.06);
-    else if(v==='spin'){ const s=currentSph(); goTo(s.theta + Math.PI*2, ph-0.06, 3600, true); }
-  });
-  const ease = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
-
-  /* dica de arraste */
-  const hint = document.getElementById('hint');
-  controls.addEventListener('start', () => { tween = null; hint.classList.add('off'); });
-
-  /* ================= Loop ================= */
-  function resize(){ const w = stage.clientWidth, h = stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect = w/h;
-    camera.fov = w/h < 0.8 ? 36 : 30; camera.updateProjectionMatrix(); }
-  new ResizeObserver(resize).observe(stage); resize();
-
-  let visible = true;
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
-  const clock = new THREE.Clock();
-  function loop(){
-    requestAnimationFrame(loop);
-    if(!visible) return;
-    if(dirty) apply();
-    const t = clock.getElapsedTime();
-    if(tween){
-      const k = Math.min((performance.now()-tween.t0)/tween.dur, 1), e = ease(k);
-      sph.set(tween.from.r + tween.dr*e, tween.from.p + tween.dp*e, tween.from.t + tween.dt*e);
-      camera.position.setFromSpherical(sph).add(controls.target);
-      if(k>=1) tween = null;
-    }
-    controls.update();
-    const bob = Math.sin(t*1.2)*0.035;
-    shirtGroup.position.y = bob; mugGroup.position.y = bob*0.6;
-    renderer.render(scene, camera);
-  }
-  apply(); loop();
-  loading.remove();
-  S.snapshot = (type='image/webp', q=.9) => { renderer.render(scene,camera); return renderer.domElement.toDataURL(type,q); };
-  S.setAngle = (theta, phi = 1.45, radius = 10) => { tween = null; if(dirty) apply(); sph.set(radius, phi, theta); camera.position.setFromSpherical(sph).add(controls.target); controls.update(); };
-  S.ready = true;
-  window.dispatchEvent(new Event('sublima:ready'));
+/* ---------- utilidades de desenho ---------- */
+function cr(pts, closed, seg=8){
+  const out=[], n=pts.length, P=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
+  const last = closed ? n : n-1;
+  for(let i=0;i<last;i++){ const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    for(let k=0;k<seg;k++){ const t=k/seg,t2=t*t,t3=t2*t, f=j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);
+      out.push([f(0),f(1)]); } }
+  if(!closed) out.push(pts[n-1]);
+  return out;
 }
+function toPath(pts, closed){ const p=new Path2D(); pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); if(closed) p.closePath(); return p; }
+function offset(pts, k){ return pts.map((p,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)]; const tx=b[0]-a[0], ty=b[1]-a[1], l=Math.hypot(tx,ty)||1; return [p[0]-ty/l*k, p[1]+tx/l*k]; }); }
+/* sombra/luz macia (shadowBlur funciona em todos os navegadores, inclusive Safari) */
+function soft(ctx, path, o){
+  const { w=0, blur=20, color='rgba(0,0,0,.3)', fill=false, dx=0, dy=0 } = o;
+  ctx.save(); ctx.shadowColor=color; ctx.shadowBlur=blur; ctx.shadowOffsetX=OFF+dx; ctx.shadowOffsetY=dy;
+  ctx.translate(-OFF,0); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(fill){ ctx.fillStyle='#000'; ctx.fill(path); } else { ctx.lineWidth=w; ctx.strokeStyle='#000'; ctx.stroke(path); }
+  ctx.restore();
+}
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+function mix(hex, k){ const c=hexRgb(hex), t=k<0?0:255, a=Math.abs(k); return `rgb(${c.map(v=>Math.round(v+(t-v)*a)).join(',')})`; }
+function lum(hex){ const [r,g,b]=hexRgb(hex); return (0.299*r+0.587*g+0.114*b)/255; }
+function line(ctx, pts, color, w, dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; if(dash) ctx.setLineDash(dash); ctx.stroke(toPath(pts)); ctx.restore(); }
+
+/* textura de malha (fio penteado + ruído), neutra em 50% de cinza para o modo overlay */
+const knit = mk(96,96);
+{ const x=knit.getContext('2d'), id=x.createImageData(96,96);
+  for(let j=0;j<96;j++) for(let i=0;i<96;i++){ const k=(j*96+i)*4;
+    const rib = 22*Math.sin(i*Math.PI/1.5) + 9*Math.sin((j+(i%3))*Math.PI/2.2);
+    const v = 128 + rib + (Math.random()-.5)*44;
+    id.data[k]=id.data[k+1]=id.data[k+2]=Math.max(0,Math.min(255,v)); id.data[k+3]=255; }
+  x.putImageData(id,0,0); }
+const patCache = new WeakMap();
+const knitPat = ctx => { if(!patCache.has(ctx)) patCache.set(ctx, ctx.createPattern(knit,'repeat')); return patCache.get(ctx); };
+
+/* =========================================================
+   CAMISETA
+   ========================================================= */
+const SW=1000, SH=1000, CX=500, NT=150;
+const FITS = {
+  classica:  { nw:100, nd:78, sw:265, sy:190, sl:200, a:40, so:150, hw:255, ua:390, waist:248, wy:600, hem:256, hy:905 },
+  oversized: { nw:106, nd:72, sw:305, sy:236, sl:190, a:52, so:172, hw:286, ua:470, waist:285, wy:650, hem:289, hy:940 },
+  babylook:  { nw:100, nd:84, sw:238, sy:190, sl:140, a:36, so:120, hw:230, ua:372, waist:198, wy:585, hem:240, hy:858 }
+};
+const COLORS = {
+  preto:  { hex:'#222126', sh:.55, hl:.85, tex:.55, tag:'#2b2a30' },
+  branco: { hex:'#f5f4f0', sh:1.0, hl:.30, tex:.35, tag:'#ffffff' },
+  cinza:  { hex:'#c3c5c8', sh:.92, hl:.65, tex:.40, tag:'#d9dadc' }
+};
+
+function geom(f){
+  const a=f.a*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a);
+  const mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const N=[f.nw,NT], S=[f.sw,f.sy], T=[S[0]+f.sl*ca,S[1]+f.sl*sa], B=[T[0]-f.so*sa,T[1]+f.so*ca], U=[f.hw,f.ua];
+  const mST=mid(S,T,.5), mTB=mid(T,B,.5);
+  const side=[ N, [(N[0]+S[0])/2,(N[1]+S[1])/2-4], mid(S,N,.07), S, mid(S,T,.07), [mST[0]+sa*9,mST[1]-ca*9], mid(S,T,.95), T, mid(T,B,.07),
+    [mTB[0]+ca*3,mTB[1]+sa*3], mid(T,B,.93), B, mid(B,U,.09), [(B[0]+U[0])/2-4,(B[1]+U[1])/2+7], mid(U,B,.09), U,
+    [f.hw+2,f.ua+60], [(f.hw+f.waist)/2+1,(f.ua+f.wy)/2+14], [f.waist,f.wy], [(f.waist+f.hem)/2,(f.wy+f.hy)/2], [f.hem+1,f.hy-26], [f.hem,f.hy], [f.hem-12,f.hy+2] ];
+  const L=side.map(p=>[CX-p[0],p[1]]), R=side.slice().reverse().map(p=>[CX+p[0],p[1]]);
+  const hemMid=[[CX-f.hem*.5,f.hy+9],[CX,f.hy+11],[CX+f.hem*.5,f.hy+9]];
+  const neck=d=>[[CX+N[0]-4,NT+d*.42],[CX+N[0]*.58,NT+d*.88],[CX,NT+d],[CX-N[0]*.58,NT+d*.88],[CX-N[0]+4,NT+d*.42]];
+  const loop=d=>cr([...L,...hemMid,...R,...neck(d)], true, 8);
+  const neckLR=d=>cr([[CX-N[0],NT],...neck(d).reverse(),[CX+N[0],NT]], false, 10);
+  const hem=cr([[CX-f.hem+14,f.hy+1],...hemMid,[CX+f.hem-14,f.hy+1]], false, 10);
+  return { f, ca, sa, N, S, T, B, U, loop, neckLR, hem };
+}
+
+function buildShirt(model, view){
+  const f=FITS[model]||FITS.classica, g=geom(f);
+  const front = view==='front';
+  const sh=mk(SW,SH), hl=mk(SW,SH), det=mk(SW,SH), drop=mk(SW,SH);
+  const a=sh.getContext('2d'), h=hl.getContext('2d'), d=det.getContext('2d');
+  const outline = toPath(g.loop(18), true);
+  const panel = toPath(g.loop(front ? f.nd : 18), true);
+  const backNeck = g.neckLR(18), frontNeck = g.neckLR(f.nd);
+  const collar = front ? frontNeck : backNeck;
+  soft(drop.getContext('2d'), outline, { fill:true, blur:46, color:'rgba(30,15,41,.30)', dy:26 });
+
+  const X=(s,dx)=>CX+s*dx;
+  const sideFolds = s => {
+    const {S,T,B,U}=g;
+    return {
+      drape:  cr([[X(s,U[0]-6),U[1]+14],[X(s,U[0]-46),U[1]+110],[X(s,U[0]-120),U[1]+255]]),
+      drape2: cr([[X(s,U[0]-4),U[1]+70],[X(s,U[0]-38),U[1]+175],[X(s,U[0]-66),U[1]+245]]),
+      crease: cr([[X(s,S[0]+14),S[1]+52],[X(s,(S[0]+B[0])/2+10),(S[1]+B[1])/2+12],[X(s,B[0]+6),B[1]-30]]),
+      sleeveHem: [[X(s,T[0]-g.ca*16),T[1]-g.sa*16],[X(s,B[0]-g.ca*16),B[1]-g.sa*16]],
+      sleeveTop: cr([[X(s,S[0]+4),S[1]+18],[X(s,(S[0]+T[0])/2-g.sa*-4),(S[1]+T[1])/2+20],[X(s,T[0]-10),T[1]+8]]),
+      armhole: cr([[X(s,S[0]),S[1]],[X(s,S[0]-4),S[1]+70],[X(s,U[0]+8),U[1]-40],[X(s,U[0]),U[1]]]),
+      shoulder: cr([[X(s,g.N[0]),NT],[X(s,(g.N[0]+S[0])/2),(NT+S[1])/2-4],[X(s,S[0]),S[1]]]),
+      lowFold: cr([[X(s,f.hem-18),f.hy-170],[X(s,f.hem-70),f.hy-80],[X(s,f.hem-125),f.hy-14]])
+    };
+  };
+
+  /* ---- SOMBRAS (multiply) ---- */
+  a.save(); a.clip(outline);
+  soft(a, outline, { w:64, blur:48, color:'rgba(0,0,0,.44)' });
+  let gr=a.createLinearGradient(CX-60,0,CX+f.hw+70,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.16)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
+  gr=a.createLinearGradient(0,f.hy-340,0,f.hy+12); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.13)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
+  for(const s of [-1,1]){ const F=sideFolds(s);
+    soft(a, toPath(F.drape), { w:24, blur:32, color:'rgba(0,0,0,.27)' });
+    soft(a, toPath(F.drape2), { w:14, blur:20, color:'rgba(0,0,0,.18)' });
+    soft(a, toPath(F.crease), { w:18, blur:22, color:'rgba(0,0,0,.24)' });
+    soft(a, toPath(F.sleeveHem), { w:8, blur:8, color:'rgba(0,0,0,.22)' });
+    soft(a, toPath(F.armhole), { w:3, blur:4, color:'rgba(0,0,0,.35)' });
+    soft(a, toPath(offset(F.shoulder, s<0?3:-3)), { w:3, blur:4, color:'rgba(0,0,0,.28)' });
+    soft(a, toPath(F.lowFold), { w:16, blur:24, color:'rgba(0,0,0,.15)' });
+  }
+  soft(a, toPath(cr([[CX+28,NT+300],[CX+18,NT+480],[CX+12,f.hy-90]])), { w:30, blur:46, color:'rgba(0,0,0,.09)' });
+  soft(a, toPath(g.hem.map(p=>[p[0],p[1]-25])), { w:5, blur:6, color:'rgba(0,0,0,.2)' });
+  soft(a, toPath(offset(collar, 30)), { w:14, blur:14, color:'rgba(0,0,0,.26)' });
+  if(front){
+    a.fillStyle='rgba(0,0,0,.70)'; a.fill(toPath([...backNeck, ...frontNeck.slice().reverse()], true));
+    soft(a, toPath(offset(backNeck, 20)), { w:10, blur:12, color:'rgba(0,0,0,.4)' });
+  }
+  a.restore();
+
+  /* ---- LUZES (screen) ---- */
+  h.save(); h.clip(outline);
+  gr=h.createRadialGradient(CX-f.hw*.35,NT+230,20,CX-f.hw*.35,NT+230,600); gr.addColorStop(0,'rgba(255,255,255,.28)'); gr.addColorStop(1,'rgba(255,255,255,0)'); h.fillStyle=gr; h.fillRect(0,0,SW,SH);
+  for(const s of [-1,1]){ const F=sideFolds(s);
+    soft(h, toPath(F.drape.map(p=>[p[0]-s*30,p[1]-6])), { w:20, blur:30, color:'rgba(255,255,255,.22)' });
+    soft(h, toPath(offset(F.shoulder, s<0?18:-18)), { w:26, blur:26, color:'rgba(255,255,255,.2)' });
+    soft(h, toPath(F.sleeveTop), { w:24, blur:24, color:'rgba(255,255,255,.18)' });
+    soft(h, toPath(F.lowFold.map(p=>[p[0]-s*22,p[1]])), { w:14, blur:20, color:'rgba(255,255,255,.12)' });
+  }
+  soft(h, toPath(cr([[CX-80,NT+200],[CX-60,NT+380],[CX-46,f.hy-120]])), { w:70, blur:70, color:'rgba(255,255,255,.12)' });
+  line(h, collar, 'rgba(255,255,255,.4)', 3);
+  h.restore();
+
+  /* ---- DETALHES: ribana, costuras, etiqueta ---- */
+  const band = offset(collar, 22);
+  d.save();
+  for(let i=0;i<collar.length;i+=1){ const p=collar[i], q=band[i]; d.strokeStyle= i%2?'rgba(0,0,0,.16)':'rgba(255,255,255,.07)'; d.lineWidth=1.3; d.beginPath(); d.moveTo(p[0],p[1]); d.lineTo(q[0],q[1]); d.stroke(); }
+  d.restore();
+  line(d, offset(collar, 23), 'rgba(0,0,0,.32)', 1.6);
+  line(d, offset(collar, 28), 'rgba(255,255,255,.22)', 1.4, [5,4]);
+  line(d, offset(collar, 28.8), 'rgba(0,0,0,.22)', 1, [5,4]);
+  if(front){
+    const inner = offset(backNeck, 16);
+    for(let i=0;i<backNeck.length;i+=2){ const p=backNeck[i], q=inner[i]; d.strokeStyle='rgba(0,0,0,.22)'; d.lineWidth=1.2; d.beginPath(); d.moveTo(p[0],p[1]); d.lineTo(q[0],q[1]); d.stroke(); }
+    // etiqueta interna
+    d.save(); d.shadowColor='rgba(0,0,0,.35)'; d.shadowBlur=6; d.shadowOffsetY=2;
+    d.fillStyle='#ece8e0'; d.beginPath(); d.roundRect ? d.roundRect(CX-31,NT+24,62,30,3) : d.rect(CX-31,NT+24,62,30); d.fill(); d.restore();
+    d.fillStyle='#1E0F29'; d.textAlign='center'; d.font='800 10px "Plus Jakarta Sans", Arial, sans-serif'; d.fillText('SUBLIMA',CX,NT+37); d.font='600 8px Inter, Arial, sans-serif'; d.fillText('SUBLIME · M',CX,NT+48);
+    const lg=d.createLinearGradient(0,NT+24,0,NT+54); lg.addColorStop(0,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.28)'); d.fillStyle=lg; d.fillRect(CX-31,NT+24,62,30);
+  }
+  for(const s of [-1,1]){ const F=sideFolds(s);
+    line(d, F.shoulder, 'rgba(0,0,0,.3)', 1.6); line(d, offset(F.shoulder, s<0?2:-2), 'rgba(255,255,255,.14)', 1.2);
+    line(d, F.armhole, 'rgba(0,0,0,.22)', 1.4);
+    for(const kk of [10,17]){ const P=[[X(s,g.T[0]-g.ca*kk),g.T[1]-g.sa*kk],[X(s,g.B[0]-g.ca*kk),g.B[1]-g.sa*kk]];
+      line(d, P, 'rgba(0,0,0,.26)', 1.1, [5,4]); line(d, P.map(q=>[q[0],q[1]-1.3]), 'rgba(255,255,255,.18)', 1, [5,4]); }
+  }
+  line(d, g.hem.map(p=>[p[0],p[1]-16]), 'rgba(255,255,255,.2)', 1.3, [6,4]);
+  line(d, g.hem.map(p=>[p[0],p[1]-17]), 'rgba(0,0,0,.25)', 1, [6,4]);
+  line(d, g.hem.map(p=>[p[0],p[1]-23]), 'rgba(0,0,0,.22)', 1, [6,4]);
+
+  const k = f.hw/255;
+  return { outline, panel, sh, hl, det, drop, print:{ x:CX, y: front ? NT+300+(f.nd-78) : NT+270, box: 370*k, rx:170*k, ry:210 } };
+}
+
+function buildSide(model){
+  const f=FITS[model]||FITS.classica, base=FITS.classica, sx=f.hw/base.hw, sy=(f.hy-NT)/(base.hy-NT), drop=(f.sy-base.sy)*.8, sl=sy*(.6+.4*f.sl/base.sl);
+  const mapB=p=>[CX+(p[0]-CX)*sx, NT+(p[1]-NT)*sy];
+  const mapS=p=>[CX+(p[0]-CX)*sx, NT+drop+(p[1]-NT)*sl];
+  const body = cr([[430,186],[470,168],[530,152],[576,150],[602,164],[632,205],[648,275],[650,380],[641,540],[634,700],[638,860],[636,896],[624,908],[500,913],[372,908],[360,896],[358,860],[366,700],[368,600],[356,470],[346,370],[352,290],[372,232],[400,200]].map(mapB), true, 8);
+  const slv = cr([[455,216],[505,202],[560,208],[598,236],[626,292],[650,352],[672,416],[666,428],[505,416],[345,384],[336,374],[350,318],[384,262],[420,230]].map(mapS), true, 8);
+  const opening = cr([[340,380],[505,410],[668,424]].map(mapS), false, 10);
+  const sleeve=toPath(slv,true), outline=toPath(body,true); outline.addPath(sleeve);
+  const sh=mk(SW,SH), hl=mk(SW,SH), det=mk(SW,SH), dropC=mk(SW,SH);
+  const a=sh.getContext('2d'), h=hl.getContext('2d'), d=det.getContext('2d');
+  soft(dropC.getContext('2d'), outline, { fill:true, blur:46, color:'rgba(30,15,41,.30)', dy:26 });
+  a.save(); a.clip(outline);
+  soft(a, outline, { w:60, blur:50, color:'rgba(0,0,0,.42)' });
+  let gr=a.createLinearGradient(CX-130*sx,0,CX+130*sx,0); gr.addColorStop(0,'rgba(0,0,0,.05)'); gr.addColorStop(.45,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.22)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
+  const bot=mapS([505,416])[1];
+  soft(a, toPath(cr([[CX-80*sx,bot+8],[CX,bot+16],[CX+90*sx,bot+8]])), { w:34, blur:30, color:'rgba(0,0,0,.35)' });
+  for(const xx of [-60,48]) soft(a, toPath(cr([[CX+xx*sx,bot+60],[CX+(xx+6)*sx,bot+220],[CX+(xx-4)*sx,mapB([0,880])[1]]])), { w:18, blur:28, color:'rgba(0,0,0,.14)' });
+  a.fillStyle='rgba(0,0,0,.55)'; a.fill(toPath([...opening, ...opening.slice().reverse().map((q,i,arr)=>[q[0], q[1]+10*Math.sin(Math.PI*i/(arr.length-1))])], true));
+  soft(a, sleeve, { w:16, blur:22, color:'rgba(0,0,0,.4)', dy:6 });
+  a.save(); a.clip(sleeve); soft(a, sleeve, { w:26, blur:30, color:'rgba(0,0,0,.26)' });
+  gr=a.createLinearGradient(0,bot-60,0,bot+4); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.25)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH); a.restore();
+  a.restore();
+  h.save(); h.clip(outline);
+  gr=h.createRadialGradient(CX-40*sx,NT+200,20,CX-40*sx,NT+200,520); gr.addColorStop(0,'rgba(255,255,255,.26)'); gr.addColorStop(1,'rgba(255,255,255,0)'); h.fillStyle=gr; h.fillRect(0,0,SW,SH);
+  soft(h, toPath(cr([[CX-45*sx,bot+50],[CX-40*sx,bot+250],[CX-48*sx,mapB([0,870])[1]]])), { w:40, blur:50, color:'rgba(255,255,255,.14)' });
+  h.save(); h.clip(sleeve); soft(h, toPath(cr([[CX-30*sx,NT+drop+40],[CX-50*sx,NT+drop+150],[CX-60*sx,bot-30]])), { w:36, blur:34, color:'rgba(255,255,255,.24)' }); h.restore();
+  h.restore();
+  line(d, opening, 'rgba(0,0,0,.35)', 2.2); line(d, opening.map(p=>[p[0],p[1]-10]), 'rgba(255,255,255,.2)', 1.2, [5,4]);
+  line(d, [[mapB([506,0])[0],bot+4], mapB([502,902])], 'rgba(0,0,0,.25)', 1.4);
+  const hemS = cr([[398,904],[500,908],[604,904]].map(mapB), false, 10);
+  line(d, hemS.map(p=>[p[0],p[1]-16]), 'rgba(255,255,255,.2)', 1.3, [6,4]); line(d, hemS.map(p=>[p[0],p[1]-22]), 'rgba(0,0,0,.24)', 1, [6,4]);
+  const col = cr([[430,188],[500,163],[578,151]].map(mapB), false, 8);
+  line(d, col, 'rgba(255,255,255,.35)', 3); line(d, col.map(p=>[p[0],p[1]+16]), 'rgba(0,0,0,.3)', 1.4); line(d, col.map(p=>[p[0],p[1]+21]), 'rgba(255,255,255,.18)', 1.2, [5,4]);
+  line(d, slv.slice(0, Math.round(slv.length*.42)), 'rgba(0,0,0,.18)', 1.3);
+  return { outline, panel:outline, sh, hl, det, drop:dropC, print:null };
+}
+
+const shirtCache = {};
+function shirtLayers(view){ const key=st.shirtModel+'|'+view; if(!shirtCache[key]) shirtCache[key] = view==='side' ? buildSide(st.shirtModel) : buildShirt(st.shirtModel, view); return shirtCache[key]; }
+
+/* arte com leve ondulação para acompanhar as dobras do tecido */
+const artCv = mk(SW,SH), warpCv = mk(SW,SH);
+function warpArt(L){
+  const p = L.print, a = artCv.getContext('2d'), w = warpCv.getContext('2d');
+  a.clearRect(0,0,SW,SH); w.clearRect(0,0,SW,SH);
+  const cx = p.x + st.art.x/100*p.rx, cy = p.y - st.art.y/100*p.ry;
+  S.drawArt(a, cx, cy, p.box);
+  const r = p.box*st.art.scale*0.75, x0 = Math.max(0, Math.floor((cx-r)/4)*4), x1 = Math.min(SW, cx+r);
+  for(let x=x0; x<x1; x+=4){ const dy = 3.2*Math.sin((x-CX)/58) + 1.6*Math.sin((x-CX)/19+1.3); w.drawImage(artCv, x, 0, 4, SH, x, dy, 4, SH); }
+  return warpCv;
+}
+function composeShirt(view, cv){
+  const L = shirtLayers(view), c = cv.getContext('2d'), col = COLORS[st.shirtColor] || COLORS.preto;
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
+  c.drawImage(L.drop,0,0);
+  c.fillStyle=col.hex; c.fill(L.outline);
+  const on = view==='front' ? st.side!=='verso' : view==='back' ? st.side!=='frente' : false;
+  if(on && L.print && st.art.img){ c.save(); c.clip(L.panel); c.globalAlpha=.97; c.drawImage(warpArt(L),0,0); c.restore(); }
+  c.save(); c.clip(L.outline);
+  c.globalCompositeOperation='overlay'; c.globalAlpha=col.tex; c.fillStyle=knitPat(c); c.fillRect(0,0,SW,SH);
+  c.globalCompositeOperation='multiply'; c.globalAlpha=col.sh; c.drawImage(L.sh,0,0);
+  c.globalCompositeOperation='screen'; c.globalAlpha=col.hl; c.drawImage(L.hl,0,0);
+  c.restore();
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.drawImage(L.det,0,0);
+}
+
+/* =========================================================
+   CANECA 325 ml · mapeamento cilíndrico da arte
+   ========================================================= */
+const MW=1000, MH=900, M={ cx:440, R:225, top:175, bot:735, b:44, bandTop:245, bandH:450 };
+const TEXW = Math.round(TAU*M.R);
+function buildMugTex(tex, draw){
+  tex.width = TEXW*2; tex.height = M.bandH;
+  const x = tex.getContext('2d'); x.clearRect(0,0,tex.width,tex.height);
+  draw(x);
+  return tex;
+}
+function mugArt(x){
+  const box = 300, dx = st.art.x/100*190, cy = M.bandH/2 - st.art.y/100*110;
+  const at = cx => S.drawArt(x, cx, cy, box);
+  if(st.side!=='verso'){ at(TEXW*.5+dx); at(TEXW*1.5+dx); }
+  if(st.side!=='frente'){ at(dx); at(TEXW+dx); at(TEXW*2+dx); }
+}
+function drawMug(c, hex, rot, tex){
+  const { cx, R, top, bot, b, bandTop, bandH } = M;
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,MW,MH);
+  c.save(); c.translate(cx+28, bot+b+10); c.scale(1,.2);
+  let g=c.createRadialGradient(0,0,10,0,0,R+150); g.addColorStop(0,'rgba(30,15,41,.38)'); g.addColorStop(.6,'rgba(30,15,41,.12)'); g.addColorStop(1,'rgba(30,15,41,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(0,0,R+150,0,TAU); c.fill(); c.restore();
+
+  const psi = Math.PI/2 - rot, sp = Math.sin(psi), cp = Math.cos(psi);
+  const hp=[]; for(let i=0;i<=30;i++){ const al=-Math.PI/2+Math.PI*i/30, r=R-16+130*Math.pow(Math.max(0,Math.cos(al)),.72), y=top+290+168*Math.sin(al); hp.push([cx+r*sp, y+(b/R)*r*cp]); }
+  const handle = () => {
+    const p=toPath(hp); c.save(); c.lineCap='round'; c.lineJoin='round';
+    c.strokeStyle=mix(hex,-.42); c.lineWidth=52; c.stroke(p);
+    c.strokeStyle=hex; c.lineWidth=40; c.stroke(p);
+    c.strokeStyle='rgba(0,0,0,.2)'; c.lineWidth=16; c.stroke(toPath(hp.map(q=>[q[0]+10,q[1]+8])));
+    c.strokeStyle='rgba(255,255,255,.65)'; c.lineWidth=7; c.stroke(toPath(hp.map(q=>[q[0]-9,q[1]-9])));
+    c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=16; c.stroke(toPath(hp.map(q=>[q[0]-6,q[1]-6])));
+    c.restore();
+  };
+  if(cp < 0) handle();
+
+  const body=new Path2D(); body.moveTo(cx-R,top); body.lineTo(cx-R,bot); body.ellipse(cx,bot,R,b,0,Math.PI,0,true); body.lineTo(cx+R,top); body.ellipse(cx,top,R,b,0,0,Math.PI,false); body.closePath();
+  c.fillStyle=hex; c.fill(body);
+  c.save(); c.clip(body);
+  if(tex){
+    for(let sx=-R; sx<R; sx+=2){
+      const s=Math.max(-.995,Math.min(.995,(sx+1)/R)), phi=Math.asin(s), cph=Math.cos(phi);
+      let u=((.5+(phi+rot)/TAU)%1+1)%1*TEXW; const sw=Math.min(40, 2/Math.max(cph,.05));
+      c.drawImage(tex, u, 0, sw, bandH, cx+sx, bandTop+b*cph, 2.6, bandH);
+    }
+  }
+  g=c.createLinearGradient(cx-R,0,cx+R,0);
+  [[0,.5],[.06,.28],[.18,.08],[.34,0],[.62,0],[.8,.1],[.93,.32],[1,.5]].forEach(([o,v])=>g.addColorStop(o,`rgba(0,0,0,${v})`));
+  c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
+  g=c.createLinearGradient(0,bot-70,0,bot+b); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.28)'); c.fillStyle=g; c.fillRect(cx-R,bot-70,2*R,140);
+  g=c.createLinearGradient(0,top,0,top+b+40); g.addColorStop(0,'rgba(0,0,0,.12)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(cx-R,top,2*R,b+60);
+  c.globalCompositeOperation='screen';
+  const spec = lum(hex) > .8 ? .85 : 1;
+  g=c.createLinearGradient(cx-R,0,cx+R,0);
+  [[0,0],[.12,.08*spec],[.2,.55*spec],[.235,.85*spec],[.27,.2*spec],[.36,.06],[.85,0],[.93,.22],[.975,.05],[1,0]].forEach(([o,v])=>g.addColorStop(o,`rgba(255,255,255,${v})`));
+  c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
+  c.restore();
+
+  /* borda e interior */
+  c.globalCompositeOperation='source-over';
+  c.fillStyle=mix(hex,.06); c.beginPath(); c.ellipse(cx,top,R,b,0,0,TAU); c.fill();
+  g=c.createLinearGradient(0,top-b,0,top+b); g.addColorStop(0,'#d6d0c8'); g.addColorStop(.3,'#f4f1ec'); g.addColorStop(.72,'#cbc5bd'); g.addColorStop(1,'#a59e95');
+  c.fillStyle=g; c.beginPath(); c.ellipse(cx,top+2,R-15,b-5,0,0,TAU); c.fill();
+  c.strokeStyle='rgba(0,0,0,.18)'; c.lineWidth=2; c.stroke();
+  c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=3; c.beginPath(); c.ellipse(cx,top,R-1.5,b-1,0,.15,Math.PI-.15); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.5)'; c.lineWidth=2; c.beginPath(); c.ellipse(cx,top+1,R-14,b-4,0,Math.PI+.25,TAU-.25); c.stroke();
+
+  if(cp >= 0){
+    soft(c, toPath(hp.map(q=>[q[0]+8,q[1]+14])), { w:40, blur:26, color:'rgba(0,0,0,.25)' });
+    handle();
+  }
+}
+
+/* =========================================================
+   PALCO · troca de vistas com perspectiva CSS 3D
+   ========================================================= */
+const stage = document.getElementById('stage');
+const mock = document.createElement('div'); mock.className='mock';
+const turn = document.createElement('div'); turn.className='turn';
+const cv = { front:mk(SW,SH), side:mk(SW,SH), back:mk(SW,SH), mug:mk(MW,MH) };
+Object.values(cv).forEach(c=>turn.append(c));
+mock.append(turn); stage.prepend(mock);
+const mugTex = mk(2,2);
+const dirty = { front:true, side:true, back:true, mugTex:true, mug:true };
+let theta = 0, rot = 0, anim = null, raf = 0, curView = null;
+
+function fit(){
+  const r = mock.getBoundingClientRect(); if(!r.width) return;
+  const set=(c,w,h)=>{ const k=Math.min(r.width/w, r.height/h); c.style.width=(w*k)+'px'; c.style.height=(h*k)+'px'; };
+  ['front','side','back'].forEach(k=>set(cv[k],SW,SH)); set(cv.mug,MW,MH);
+}
+new ResizeObserver(fit).observe(stage);
+
+function render(){
+  const shirt = st.product==='shirt';
+  if(shirt){
+    const q = Math.round(theta/90), k = ((q%4)+4)%4, o = theta - q*90;
+    const view = ['front','side','back','side'][k];
+    if(dirty[view]){ composeShirt(view, cv[view]); dirty[view]=false; }
+    if(view!==curView || k===3 || k===1){ ['front','side','back','mug'].forEach(n=>cv[n].style.display = n===view ? 'block' : 'none'); curView=view; }
+    cv.side.style.transform = k===3 ? 'scaleX(-1)' : '';
+    turn.style.transform = `rotateY(${(o*1.55).toFixed(2)}deg)`;
+  } else {
+    if(curView!=='mug'){ ['front','side','back'].forEach(n=>cv[n].style.display='none'); cv.mug.style.display='block'; curView='mug'; }
+    turn.style.transform = '';
+    if(dirty.mugTex){ buildMugTex(mugTex, mugArt); dirty.mugTex=false; }
+    drawMug(cv.mug.getContext('2d'), st.mugHex, rot, mugTex);
+  }
+}
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+function loop(now){
+  raf = 0;
+  if(anim){ const k = Math.min((now-anim.t0)/anim.dur,1), e = anim.linear ? k : ease(k), v = anim.from + (anim.to-anim.from)*e;
+    if(anim.kind==='shirt') theta=v; else rot=v; if(k>=1) anim=null; }
+  render();
+  if(anim) raf = requestAnimationFrame(loop);
+}
+const kick = () => { if(!raf) raf = requestAnimationFrame(loop); };
+function animate(kind, to, dur=700, linear=false){
+  const from = kind==='shirt' ? theta : rot;
+  if(reduce) dur = 1;
+  anim = { kind, from, to, t0: performance.now(), dur, linear }; kick();
+}
+const near = (cur, target, period) => target + Math.round((cur-target)/period)*period;
+
+addEventListener('sublima:change', e => {
+  const k = e.detail;
+  if(k==='model'){ dirty.front=dirty.side=dirty.back=true; }
+  if(k==='color'){ dirty.front=dirty.side=dirty.back=true; }
+  if(k==='art' || k==='side'){ dirty.front=dirty.back=true; dirty.mugTex=true; }
+  if(k==='product'){ dirty.front=dirty.side=dirty.back=true; }
+  kick();
+});
+addEventListener('sublima:view', e => {
+  const v = e.detail;
+  if(st.product==='shirt'){
+    if(v==='spin') return animate('shirt', theta+360, 2600, true);
+    const t = { frente:0, verso:180, lateral:90 }[v]; animate('shirt', near(theta,t,360), 650);
+  } else {
+    if(v==='spin') return animate('mug', rot-TAU, 2800, true);
+    const t = { frente:0, verso:Math.PI, lateral:1.05 }[v]; animate('mug', near(rot,t,TAU), 800);
+  }
+});
+
+/* arrastar para girar (mouse e toque) */
+const hint = document.getElementById('hint');
+new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ setTimeout(()=>hint&&hint.classList.add('off'),4500); o.disconnect(); } }).observe(stage);
+let drag = null;
+mock.addEventListener('pointerdown', e => { drag = { x:e.clientX, theta, rot, id:e.pointerId }; anim=null; mock.setPointerCapture(e.pointerId); mock.classList.add('grab'); hint && hint.classList.add('off'); });
+mock.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x;
+  if(st.product==='shirt') theta = drag.theta + dx*.42; else rot = drag.rot - dx*.011; kick(); });
+const end = () => { if(!drag) return; drag=null; mock.classList.remove('grab');
+  if(st.product==='shirt'){ animate('shirt', Math.round(theta/90)*90, 380);
+    const k=((Math.round(theta/90)%4)+4)%4; document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on', b.dataset.view===['frente','lateral','verso','lateral'][k])); } };
+mock.addEventListener('pointerup', end); mock.addEventListener('pointercancel', end);
+
+/* mini prévia ao vivo no topo da página */
+const mini = document.getElementById('heroMug');
+if(mini){
+  const big = mk(MW,MH), mtex = mk(2,2), mc = mini.getContext('2d');
+  let mrot = -0.4, last = 0, vis = true, built = false;
+  new IntersectionObserver(es=>{ vis = es[0].isIntersecting; if(vis) requestAnimationFrame(spin); }).observe(mini);
+  function spin(t){
+    if(!vis) return;
+    if(!built && S.makeArt){ const art=S.makeArt('default'); buildMugTex(mtex, x=>{ const at=cx=>{ const k=280/Math.max(art.width,art.height); x.drawImage(art,cx-art.width*k/2,M.bandH/2-art.height*k/2,art.width*k,art.height*k); }; at(TEXW*.5); at(TEXW*1.5); }); built=true; }
+    if(t-last > 33){ mrot += reduce ? 0 : .035; drawMug(big.getContext('2d'), '#6E3BB8', Math.sin(mrot)*1.1, mtex); mc.clearRect(0,0,mini.width,mini.height); mc.drawImage(big,40,60,920,800,0,0,mini.width,mini.height); last=t; }
+    if(!reduce) requestAnimationFrame(spin);
+  }
+  requestAnimationFrame(spin);
+}
+
+S.loadEngine = () => {};
+S.setAngle = v => { if(st.product==='shirt') theta=v; else rot=v; anim=null; render(); };
+S.ready = true;
+fit(); render();
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(()=>{ Object.keys(shirtCache).forEach(k=>delete shirtCache[k]); dirty.front=dirty.side=dirty.back=true; kick(); });
+window.dispatchEvent(new Event('sublima:ready'));
+})();
 </script>
+
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </body>
 </html>
