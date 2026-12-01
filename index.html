@@ -2107,7 +2107,11 @@ function drawMug(c, hex, rot, tex){
    que orbitam em 3D, com oclusão real atrás/na frente do tronco.
    ========================================================= */
 const DEPTH = .64, PU = 640, NPB = 8;                       // profundidade do tronco (b/a) e largura da textura normalizada
-const flatCv = { front:mk(SW,SH), back:mk(SW,SH) };
+/* canvases do giro são criados UMA vez e reaproveitados (nada é recriado durante o arraste;
+   no iPhone, canvases novos a cada troca estouram o limite de memória e o Safari pinta tudo de branco) */
+const SLTMP = mk(1,1);
+const sprCv = { front:[mk(1,1),mk(1,1)], back:[mk(1,1),mk(1,1)] };
+const fit2 = (c,w,h) => { if(c.width!==w || c.height!==h){ c.width=w; c.height=h; } else c.getContext('2d').clearRect(0,0,w,h); return c; };
 const pano = { front:mk(PU,SH), back:mk(PU,SH) };
 const N2 = mk(PU,SH), OUT = mk(SW,SH), SHD = mk(SW/4,SH/4);
 const prep = { front:null, back:null };
@@ -2166,31 +2170,32 @@ function analyzeView(view, src, model){
 }
 /* recompõe a peça plana (cor + arte) e gera a textura cilíndrica + mangas */
 function prepView(view){
-  const src=flatCv[view], model=st.shirtModel;
+  const src=OUT, model=st.shirtModel;          /* OUT só é usado no giro; o palco mantém o último quadro */
   composeView(view, src, { model, color:st.shirtColor, art:true, flat:true });
   const g=analyzeView(view, src, model), p=pano[view].getContext('2d');
-  p.clearRect(0,0,PU,SH);
+  p.setTransform(1,0,0,1,0,0); p.clearRect(0,0,PU,SH);
   /* sem a franja translúcida da borda; linhas de mesma largura viram uma faixa só */
   for(let y=0;y<SH;){ const l=g.L[y]+1, r=g.R[y]-1; let y2=y+1;
     while(y2<SH && y2-y<40 && Math.abs(g.L[y2]-g.L[y])<.3 && Math.abs(g.R[y2]-g.R[y])<.3) y2++;
-    if(r-l>2) p.drawImage(src, l, y, r-l, y2-y, 0, y, PU, y2-y);
+    if(r-l>2) p.drawImage(src, l, y, Math.min(SW-l, r-l), y2-y, 0, y, PU, y2-y);
     y=y2; }
   /* mangas: só dependem de modelo/cor (a estampa nunca cai nelas) */
   const skey=model+'|'+st.shirtColor+'|'+(photoReady?1:0);
   if(prep[view] && prep[view].skey===skey){ prep[view] = { g, sprites:prep[view].sprites, skey }; return; }
-  const sprites = g.sl.map(sl => {
+  const sprites = g.sl.map((sl,k) => {
     if(!sl) return null;
-    const w=sl.x1-sl.x0, c=mk(w,SH), x=c.getContext('2d'), id=src.getContext('2d').getImageData(sl.x0,0,w,SH);
+    const w=sl.x1-sl.x0, c=fit2(SLTMP,w,SH), x=c.getContext('2d'), id=src.getContext('2d').getImageData(sl.x0,0,w,SH);
     for(let y=0;y<SH;y++) for(let i=0;i<w;i++) if(g.mask[y*SW+sl.x0+i]!==sl.id) id.data[(y*w+i)*4+3]=0;
     x.putImageData(id,0,0);
-    const W=Math.ceil(sl.p1-sl.p0), H=Math.ceil(sl.q1-sl.q0), fr=mk(W,H), fx=fr.getContext('2d');
+    const W=Math.ceil(sl.p1-sl.p0), H=Math.ceil(sl.q1-sl.q0), fr=fit2(sprCv[view][k],W,H), fx=fr.getContext('2d');
     fx.setTransform(sl.D[0], sl.N[0], sl.D[1], sl.N[1], -(sl.A[0]*sl.D[0]+sl.A[1]*sl.D[1])-sl.p0, -(sl.A[0]*sl.N[0]+sl.A[1]*sl.N[1])-sl.q0);
-    fx.drawImage(c, sl.x0, 0);
-    const fd=fx.getImageData(0,0,W,H).data, NQ=Math.max(6,Math.round(H/13)), occ=new Uint8Array(NPB*NQ);
+    fx.drawImage(c, sl.x0, 0); fx.setTransform(1,0,0,1,0,0);
+    const fd=fx.getImageData(0,0,W,H).data, NQ=Math.max(6,Math.round(H/17)), occ=new Uint8Array(NPB*NQ);
     for(let y=0;y<H;y+=2) for(let x=0;x<W;x+=2) if(fd[(y*W+x)*4+3]>6) occ[Math.min(NQ-1,Math.floor(y/H*NQ))*NPB+Math.min(NPB-1,Math.floor(x/W*NPB))]=1;
     fr.occ=occ; fr.NQ=NQ;
     return fr;
   });
+  fit2(SLTMP,1,1);
   prep[view] = { g, sprites, skey };
 }
 
@@ -2212,48 +2217,69 @@ function armOf(s, ct, sn, wb){
     open:lerp(g.sl.open, h.sl.open, wb) };
 }
 function drawArm(o, arm, ct, sn){
-  const list=[];
+  /* a manga é um tubo FECHADO: camada da frente (foto da frente, abaulada para +Z) e camada de trás
+     (foto das costas, abaulada para −Z) unidas pelas bordas. Nenhuma face é descartada; tudo é
+     ordenado por profundidade, então a manga nunca abre vão nem se solta do ombro. */
+  const list=[]; let ring=null;
   for(const sp of arm.parts){
     const { sl, fr, sg, A, D, N } = sp, NQ=fr.NQ, W=fr.width, H=fr.height, dp=W/NPB, dq=H/NQ;
+    const layerA = (sg>0 ? ct+1 : 1-ct) > .02 ? 1 : 0;   /* opaca sempre (sem treliça); de frente exata só a camada da frente, de costas exata só a de trás */
+    if(layerA<=0) continue;
     const radius = p => { const b=Math.max(0,Math.min(NPB-1,(p-sl.p0)/(sl.p1-sl.p0)*NPB-.5)), i=Math.floor(b), k=b-i; return Math.max(8, lerp(sl.rr[i], sl.rr[Math.min(NPB-1,i+1)], k)*1.06); };
-    /* malha projetada: cada ponto da foto da manga vai para a superfície de um cone */
-    const G=new Float32Array((NPB+1)*(NQ+1)*2), V=new Float32Array((NPB+1)*(NQ+1)*2);
-    for(let i=0;i<=NPB;i++){ const p=sl.p0+i*dp, r=radius(p), e=clamp01(p/sl.len), kap=lerp(.12,.85,e*e*(3-2*e));   /* achatado no cavado, redondo na barra */
-      for(let j=0;j<=NQ;j++){ const q=sl.q0+j*dq, sr=Math.max(-.97,Math.min(.97,q/r)), cph=Math.sqrt(1-sr*sr), Z=sg*kap*r*cph;
-        const X=A[0]+D[0]*p+N[0]*q, Y=A[1]+D[1]*p+N[1]*q, k=(i*(NQ+1)+j)*2;
-        G[k]=CX+X*ct+Z*sn; G[k+1]=Y;
-        const nx=N[0]*sr, nz=sg*cph/kap, nl=Math.hypot(nx, N[1]*sr, nz);
-        V[k]=(-nx*sn+nz*ct)/nl; V[k+1]=-X*sn+Z*ct; } }
+    const kapAt = p => { const e=clamp01(p/sl.len); return lerp(.12,.85,e*e*(3-2*e)); };   /* achatada no cavado/ombro, redonda na barra */
+    const G=new Float32Array((NPB+1)*(NQ+1)*2), Zd=new Float32Array((NPB+1)*(NQ+1));
+    for(let i=0;i<=NPB;i++){ const p=sl.p0+i*dp, r=radius(p), kap=kapAt(p);
+      for(let j=0;j<=NQ;j++){ const q=sl.q0+j*dq, sr=Math.max(-1,Math.min(1,q/r)), Z=sg*kap*r*Math.sqrt(1-sr*sr);
+        const X=A[0]+D[0]*p+N[0]*q, Y=A[1]+D[1]*p+N[1]*q, k=i*(NQ+1)+j;
+        G[k*2]=CX+X*ct+Z*sn; G[k*2+1]=Y; Zd[k]=-X*sn+Z*ct; } }
     for(let i=0;i<NPB;i++) for(let j=0;j<NQ;j++){
       if(!fr.occ[j*NPB+i]) continue;
-      const k00=(i*(NQ+1)+j)*2, k10=((i+1)*(NQ+1)+j)*2, k01=k00+2, k11=k10+2;
-      const vis=(V[k00]+V[k10]+V[k01]+V[k11])/4, alpha=clamp01((vis+.15)/.15); if(alpha<=0) continue;
+      const i00=i*(NQ+1)+j, i10=(i+1)*(NQ+1)+j, i01=i00+1, i11=i10+1, k00=i00*2, k10=i10*2, k01=i01*2, k11=i11*2;
       /* afim "médio" da célula (centro exato, erro dividido entre as bordas) */
       const a=(G[k10]-G[k00]+G[k11]-G[k01])/2/dp, b=(G[k10+1]-G[k00+1]+G[k11+1]-G[k01+1])/2/dp, c=(G[k01]-G[k00]+G[k11]-G[k10])/2/dq, d=(G[k01+1]-G[k00+1]+G[k11+1]-G[k10+1])/2/dq, fx0=i*dp, fy0=j*dq;
       const mx=(G[k00]+G[k10]+G[k01]+G[k11])/4, my=(G[k00+1]+G[k10+1]+G[k01+1]+G[k11+1])/4, fcx=fx0+dp/2, fcy=fy0+dq/2;
       /* célula com margem de 2,5 px: cobre as frestas da curvatura entre células vizinhas */
       const sx=Math.max(0,fx0-2.5), sy=Math.max(0,fy0-2.5), ex=Math.min(W,fx0+dp+2.5), ey=Math.min(H,fy0+dq+2.5);
-      list.push({ fr, sx, sy, w:ex-sx, h:ey-sy, t:[a,b,c,d,mx-a*fcx-c*fcy,my-b*fcx-d*fcy], alpha, z:(V[k00+1]+V[k11+1])/2 });
+      list.push({ fr, sx, sy, w:ex-sx, h:ey-sy, t:[a,b,c,d,mx-a*fcx-c*fcy,my-b*fcx-d*fcy], alpha:layerA, z:(Zd[i00]+Zd[i10]+Zd[i01]+Zd[i11])/4 });
     }
+    if(sg>0 || !ring){ const pe=sl.len*.97; ring={ r:radius(pe), kap:kapAt(pe) }; }
   }
+  /* boca da manga: interior escuro, na profundidade certa (as bordas da manga à frente cobrem parte dela) */
+  const toward=-arm.D[0]*sn, fade=clamp01((toward-.04)/.25);
+  if(fade>0 && ring) list.push({ cap:true, alpha:fade, z:-arm.E[0]*sn });
   list.sort((p,q)=>p.z-q.z);
   o.save();
-  for(const L of list){ o.globalAlpha=L.alpha; o.setTransform(...L.t); o.drawImage(L.fr, L.sx, L.sy, L.w, L.h, L.sx, L.sy, L.w, L.h); }
-  o.restore();
-  /* boca da manga: aparece quando a manga aponta para a câmera */
-  const toward=-arm.D[0]*sn, fade=clamp01((toward-.06)/.3);
-  if(fade>0){
-    const hex=shirtHex(), dark=lum(hex)<.3, ro=arm.open/2, pts=[];
-    for(let i=0;i<28;i++){ const ps=i/28*TAU, X=arm.E[0]+arm.N[0]*ro*Math.cos(ps), Y=arm.E[1]+arm.N[1]*ro*Math.cos(ps), Z=.8*ro*Math.sin(ps); pts.push([CX+X*ct+Z*sn, Y]); }
-    const ys=pts.map(q=>q[1]), y0=Math.min(...ys), y1=Math.max(...ys), g=o.createLinearGradient(0,y0,0,y1);
-    g.addColorStop(0, dark?'#0e0e11':mix(hex,-.4)); g.addColorStop(1, dark?'#1b1b1f':mix(hex,-.15));
-    o.save(); o.globalAlpha=fade; const path=toPath(pts,true); o.fillStyle=g; o.fill(path);
-    o.lineJoin='round'; o.lineWidth=7; o.strokeStyle=dark?mix(hex,.07):mix(hex,-.05); o.stroke(path);
-    o.lineWidth=1.5; o.strokeStyle=dark?'rgba(255,255,255,.09)':'rgba(255,255,255,.4)'; o.stroke(path); o.restore();
+  for(const L of list){
+    if(L.cap){ drawCap(o, arm, ring, ct, sn, L.alpha); continue; }
+    o.globalAlpha=L.alpha; o.setTransform(...L.t); o.drawImage(L.fr, L.sx, L.sy, L.w, L.h, L.sx, L.sy, L.w, L.h);
   }
+  o.restore();
+}
+function drawCap(o, arm, ring, ct, sn, alpha){
+  const hex=shirtHex(), dark=lum(hex)<.3, ro=Math.min(arm.open/2, ring.r), pts=[];
+  for(let i=0;i<32;i++){ const ps=i/32*TAU, q=ro*Math.cos(ps), Z=Math.sign(Math.sin(ps))*ring.kap*ring.r*Math.sqrt(Math.max(0,1-(q/ring.r)*(q/ring.r)))*Math.abs(Math.sin(ps))**.15;
+    const X=arm.E[0]+arm.N[0]*q, Y=arm.E[1]+arm.N[1]*q; pts.push([CX+X*ct+Z*sn, Y]); }
+  const ys=pts.map(q=>q[1]), y0=Math.min(...ys), y1=Math.max(...ys);
+  o.save(); o.setTransform(1,0,0,1,0,0); o.globalAlpha=alpha;
+  const g=o.createLinearGradient(0,y0,0,y1+1);
+  g.addColorStop(0, dark?'#0e0e11':mix(hex,-.38)); g.addColorStop(1, dark?'#1d1d21':mix(hex,-.14));
+  const path=toPath(pts,true); o.fillStyle=g; o.fill(path);
+  o.lineJoin='round'; o.lineWidth=5; o.strokeStyle=dark?mix(hex,.06):mix(hex,-.04); o.stroke(path);
+  o.lineWidth=1.2; o.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.45)'; o.stroke(path);
+  o.restore();
 }
 function drawShirt(cvs, deg){
   const F=prep.front||prep.back, B=prep.back||prep.front; if(!F) return;
+  try{ composeTurn(F, B, deg); }catch(err){ return; }        /* mantém o último quadro bom: nunca pisca em branco */
+  const c=cvs.getContext('2d');
+  /* sombra calculada em 1/4 da resolução (mesmo visual, custo mínimo) */
+  const sh=SHD.getContext('2d'); sh.clearRect(0,0,SHD.width,SHD.height);
+  sh.save(); sh.shadowColor='rgba(30,15,41,.26)'; sh.shadowBlur=11; sh.shadowOffsetX=OFF; sh.shadowOffsetY=6.5; sh.drawImage(OUT,-OFF,0,SHD.width,SHD.height); sh.restore();
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
+  c.drawImage(SHD,0,0,SW,SH);
+  c.drawImage(OUT,0,0);
+}
+function composeTurn(F, B, deg){
   const th=deg*Math.PI/180, ct=Math.cos(th), sn=Math.sin(th);
   const w=Math.hypot(ct, DEPTH*sn), ph=Math.atan2(DEPTH*sn, ct), wb=(1-ct)/2, half=PU/2, m=.9*sn*sn;
   /* 1 · cilindro normalizado: cada coluna da tela busca o ponto visível da superfície */
@@ -2281,25 +2307,24 @@ function drawShirt(cvs, deg){
   for(const a of arms) if(a.z<0) drawArm(o,a,ct,sn);
   /* linhas com a mesma largura viram uma faixa só (bem menos chamadas de desenho) */
   const gF=F.g, gB=B.g;
+  if(gF.yT==null){ let t=-1, b=-1; for(let y=0;y<SH;y++) if(gF.R[y]>gF.L[y]){ if(t<0) t=y; b=y; } gF.yT=t; gF.yB=b; }
+  const yT=gF.yT, yH=Math.max(1,gF.yB-yT), asn=Math.abs(sn);
   let y0=-1, c0=0, a0=0, cs=0, as=0, nr=0;
   const flush = y => { if(y0>=0) o.drawImage(N2, 0, y0, PU, y-y0, cs/nr-as/nr, y0, 2*as/nr, y-y0); y0=-1; };
   for(let y=0;y<SH;y++){
     const hf=gF.R[y]>gF.L[y], hb=gB.R[y]>gB.L[y]; if(!hf&&!hb){ flush(y); continue; }
     const cf=(gF.L[y]+gF.R[y])/2-CX, af=(gF.R[y]-gF.L[y])/2, cb=CX-(gB.L[y]+gB.R[y])/2, ab=(gB.R[y]-gB.L[y])/2;
-    const xc = hf&&hb ? lerp(cf,cb,wb) : hf?cf:cb, a = hf&&hb ? lerp(af,ab,wb) : hf?af:ab, cx=CX+xc*ct;
+    const xc = hf&&hb ? lerp(cf,cb,wb) : hf?cf:cb, a0r = hf&&hb ? lerp(af,ab,wb) : hf?af:ab;
+    /* perfil anatômico: peito à frente, escápulas atrás, cintura levemente marcada */
+    const tt=(y-yT)/yH, G=(c,w)=>Math.exp(-((tt-c)/w)*((tt-c)/w));
+    const df=a0r*DEPTH*(.17*G(.30,.15) - .05*G(.64,.13) + .02*G(.9,.08)), db=a0r*DEPTH*(.11*G(.2,.15) - .04*G(.6,.14) + .03*G(.88,.09));
+    const cx=CX+xc*ct+(df-db)*sn/2, a=a0r+(df+db)*asn/2;
     if(y0>=0 && (Math.abs(cx-c0)>.35 || Math.abs(a-a0)>.35 || y-y0>=48)) flush(y);
     if(y0<0){ y0=y; c0=cx; a0=a; cs=0; as=0; nr=0; }
     cs+=cx; as+=a; nr++;
   }
   flush(SH);
   for(const a of arms) if(a.z>=0) drawArm(o,a,ct,sn);
-  /* 3 · palco: sombra suave + peça */
-  const c=cvs.getContext('2d'); c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
-  /* sombra calculada em 1/4 da resolução (mesmo visual, custo mínimo) */
-  const sh=SHD.getContext('2d'); sh.clearRect(0,0,SHD.width,SHD.height);
-  sh.save(); sh.shadowColor='rgba(30,15,41,.26)'; sh.shadowBlur=11; sh.shadowOffsetX=OFF; sh.shadowOffsetY=6.5; sh.drawImage(OUT,-OFF,0,SHD.width,SHD.height); sh.restore();
-  c.drawImage(SHD,0,0,SW,SH);
-  c.drawImage(OUT,0,0);
 }
 
 /* =========================================================
@@ -2322,13 +2347,22 @@ function fit(){
 }
 new ResizeObserver(fit).observe(stage);
 
+let prepIdle = 0;
+function prepRest(){
+  prepIdle = 0;
+  if(drag || anim || hold){ prepIdle = setTimeout(prepRest, 200); return; }   /* nunca durante o movimento */
+  if(st.product!=='shirt') return;
+  for(const v of ['front','back']) if(dirty[v] || !prep[v]){ prepView(v); dirty[v]=false; }
+}
 function render(){
   const shirt = st.product==='shirt', want = shirt ? 'shirt' : 'mug';
   if(curView!==want){ cv.shirt.style.display = shirt?'block':'none'; cv.mug.style.display = shirt?'none':'block'; curView=want; }
   if(shirt){
-    /* só recompõe a face que aparece neste ângulo (a outra fica para quando girar) */
+    /* recompõe só a face visível agora; a outra fica pronta logo em seguida, fora do arraste,
+       para que girar nunca recrie textura no meio do movimento */
     const a=((theta%360)+360)%360, need={ front:Math.abs(a-180)>1e-6, back:a>1e-6 && a<360-1e-6 };
     for(const v of ['front','back']) if(need[v] && (dirty[v] || !prep[v])){ prepView(v); dirty[v]=false; }
+    if(!prepIdle && ['front','back'].some(v=>dirty[v] || !prep[v])) prepIdle = setTimeout(prepRest, 80);
     drawShirt(cv.shirt, theta);
   } else {
     if(dirty.mugTex){ buildMugTex(mugTex, mugArt); dirty.mugTex=false; }
