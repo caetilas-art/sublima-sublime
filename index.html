@@ -188,10 +188,10 @@ section.blk{padding:72px 0}
 .studio-grid{display:grid;gap:16px;align-items:start}
 .stage-wrap{position:sticky;top:calc(var(--header-h) + 6px);z-index:5}
 .stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
-.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;perspective:1700px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;contain:strict;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mock.grab{cursor:grabbing}
-.turn{display:grid;place-items:center;will-change:transform}
-.turn canvas{grid-area:1/1;display:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+.turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden}
+.turn canvas{grid-area:1/1;display:none;touch-action:none}
 .stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .stage .hint.off{opacity:0}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
@@ -1727,7 +1727,7 @@ loadDefaultArt();
 </script>
 
 <!-- =========================================================
-     MOTOR DE MOCKUP FOTORREALISTA · Canvas 2D + CSS 3D
+     MOTOR DE MOCKUP FOTORREALISTA · Canvas 2D com giro volumétrico 360°
      Camiseta com camadas de luz/sombra sobre a estampa e
      caneca cilíndrica com a arte "abraçando" a cerâmica.
      Sem bibliotecas externas: carrega instantâneo.
@@ -1985,7 +1985,7 @@ const artOn = view => view==='front' ? st.side!=='verso' : view==='back' ? st.si
 function composePhoto(view, cv, o){
   const L = photoLayers(view, o.model), col = PCOL[o.color] || PCOL.preto, c = cv.getContext('2d'), t = tmpA.getContext('2d');
   c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
-  c.save(); c.shadowColor='rgba(30,15,41,.26)'; c.shadowBlur=44; c.shadowOffsetX=OFF; c.shadowOffsetY=26; c.drawImage(L.shade,-OFF,0); c.restore();
+  if(!o.flat){ c.save(); c.shadowColor='rgba(30,15,41,.26)'; c.shadowBlur=44; c.shadowOffsetX=OFF; c.shadowOffsetY=26; c.drawImage(L.shade,-OFF,0); c.restore(); }
   t.globalCompositeOperation='source-over'; t.globalAlpha=1; t.clearRect(0,0,SW,SH); t.fillStyle=col.hex; t.fillRect(0,0,SW,SH);
   if(o.art && artOn(view) && st.art.img){
     const b = tmpB.getContext('2d'); b.globalCompositeOperation='source-over'; b.clearRect(0,0,SW,SH);
@@ -2001,7 +2001,7 @@ function composePhoto(view, cv, o){
 function composeShirt(view, cv, o){
   const L = shirtLayers(view, o.model), c = cv.getContext('2d'), col = COLORS[o.color] || COLORS.preto;
   c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
-  c.drawImage(L.drop,0,0);
+  if(!o.flat) c.drawImage(L.drop,0,0);
   c.fillStyle=col.hex; c.fill(L.outline);
   if(o.art && artOn(view) && L.print && st.art.img){ c.save(); c.clip(L.panel); c.globalAlpha=.97; c.drawImage(warpArt(L),0,0); c.restore(); }
   c.save(); c.clip(L.outline);
@@ -2100,12 +2100,215 @@ function drawMug(c, hex, rot, tex){
 }
 
 /* =========================================================
-   PALCO · troca de vistas com perspectiva CSS 3D
+   GIRO VOLUMÉTRICO 360° · camiseta renderizada em canvas
+   O tronco é um cilindro elíptico (nunca achata): frente e costas
+   formam uma textura contínua de 360° projetada coluna a coluna,
+   com a estampa curvando junto. As mangas são peças presas no ombro
+   que orbitam em 3D, com oclusão real atrás/na frente do tronco.
+   ========================================================= */
+const DEPTH = .64, PU = 640, NPB = 8;                       // profundidade do tronco (b/a) e largura da textura normalizada
+const flatCv = { front:mk(SW,SH), back:mk(SW,SH) };
+const pano = { front:mk(PU,SH), back:mk(PU,SH) };
+const N2 = mk(PU,SH), OUT = mk(SW,SH), SHD = mk(SW/4,SH/4);
+const prep = { front:null, back:null };
+const geoCache = {};
+const lerp = (a,b,t) => a+(b-a)*t;
+const clamp01 = v => v<0?0:v>1?1:v;
+const shirtHex = () => photoReady ? (PCOL[st.shirtColor]||PCOL.preto).hex : (COLORS[st.shirtColor]||COLORS.preto).hex;
+
+function bandOf(view, model){
+  if(photoReady){ const P=PHOTO[view], f=PFIT[model]||PFIT.classica, k=920/PHOTO.front.h;
+    return { c:CX+((P.bodyL+P.bodyR)/2-P.w/2)*k*f.sx, a:(P.bodyR-P.bodyL)*k*f.sx/2 }; }
+  const f=FITS[model]||FITS.classica; return { c:CX, a:f.hw };
+}
+/* separa tronco e mangas (uma vez por modelo/vista) */
+function analyzeView(view, src, model){
+  const key=model+'|'+view+'|'+(photoReady?1:0); if(geoCache[key]) return geoCache[key];
+  const band=bandOf(view, model), bl=Math.max(1,Math.round(band.c-band.a)), br=Math.min(SW-1,Math.round(band.c+band.a));
+  const px=src.getContext('2d').getImageData(0,0,SW,SH).data, al=i=>px[i*4+3];
+  const mask=new Uint8Array(SW*SH);
+  const sleeve = s => {
+    const x0=s<0?0:br, x1=s<0?bl:SW, cut=s<0?bl-1:br, stack=[];
+    let y1=-1, y2=-1;
+    for(let y=0;y<SH;y++){ const i=y*SW+cut; if(al(i)>128){ if(y1<0) y1=y; y2=y; } else if(y1>=0) break; }   /* só o 1º trecho: ombro → axila */
+    if(y1>=0) for(let y=y1;y<=y2;y++){ const i=y*SW+cut; stack.push(i); mask[i]=s<0?1:2; }
+    if(y1<0) return null;
+    while(stack.length){ const i=stack.pop(), x=i%SW;
+      for(const j of [i-1,i+1,i-SW,i+SW]){ if(j<0||j>=SW*SH||mask[j]) continue; const xj=j%SW; if(xj<x0||xj>=x1||Math.abs(xj-x)>1||al(j)<=8) continue; mask[j]=s<0?1:2; stack.push(j); } }
+    const id=s<0?1:2, A=[s<0?bl:br, (y1+y2)/2];
+    let n=0, mx=0, my=0;
+    for(let y=0;y<SH;y+=2) for(let x=x0;x<x1;x+=2) if(mask[y*SW+x]===id && al(y*SW+x)>128){ n++; mx+=x; my+=y; }
+    if(n<40) return null;
+    let dx=mx/n-A[0], dy=my/n-A[1]; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+    let pmax=0; const pts=[];
+    for(let y=0;y<SH;y+=2) for(let x=x0;x<x1;x+=2) if(mask[y*SW+x]===id && al(y*SW+x)>128){ const p=(x-A[0])*dx+(y-A[1])*dy, q=-(x-A[0])*dy+(y-A[1])*dx; pts.push(p,q); if(p>pmax) pmax=p; }
+    let qmin=1e9, qmax=-1e9;
+    for(let k=0;k<pts.length;k+=2) if(pts[k]>pmax*.72){ qmin=Math.min(qmin,pts[k+1]); qmax=Math.max(qmax,pts[k+1]); }
+    const pe=pmax*.97, qm=(qmin+qmax)/2;
+    const E=[A[0]+dx*pe-dy*qm, A[1]+dy*pe+dx*qm], el=Math.hypot(E[0]-A[0],E[1]-A[1]), D=[(E[0]-A[0])/el,(E[1]-A[1])/el], N=[-D[1],D[0]];
+    let p0=1e9, p1=-1e9, q0=1e9, q1=-1e9;
+    for(let y=0;y<SH;y++) for(let x=x0;x<x1;x++) if(mask[y*SW+x]===id && al(y*SW+x)>8){ const p=(x-A[0])*D[0]+(y-A[1])*D[1], q=(x-A[0])*N[0]+(y-A[1])*N[1];
+      if(p<p0) p0=p; if(p>p1) p1=p; if(q<q0) q0=q; if(q>q1) q1=q; }
+    p0-=1; p1+=1; q0-=1; q1+=1;
+    const rr=new Float32Array(NPB);                  /* raio do cone ao longo da manga */
+    for(let y=0;y<SH;y++) for(let x=x0;x<x1;x++) if(mask[y*SW+x]===id && al(y*SW+x)>8){ const p=(x-A[0])*D[0]+(y-A[1])*D[1], q=(x-A[0])*N[0]+(y-A[1])*N[1], b=Math.min(NPB-1,Math.floor((p-p0)/(p1-p0)*NPB)); rr[b]=Math.max(rr[b],Math.abs(q)); }
+    for(let b=1;b<NPB;b++) rr[b]=Math.max(rr[b], rr[b-1]*.55);
+    return { id, x0, x1, A, E, D, N, p0, p1, q0, q1, rr, len:el, open:Math.max(20,qmax-qmin) };
+  };
+  const sl=[sleeve(-1), sleeve(1)];
+  const L=new Float32Array(SH), R=new Float32Array(SH);
+  for(let y=0;y<SH;y++){ let l=-1, r=-1, i=y*SW;
+    for(let x=0;x<SW;x++) if(!mask[i+x] && al(i+x)>127){ l=x; break; }
+    if(l<0) continue;
+    for(let x=SW-1;x>=l;x--) if(!mask[i+x] && al(i+x)>127){ r=x+1; break; }
+    L[y]=l-(l>0?al(i+l-1)/255:0); R[y]=r+(r<SW?al(i+r)/255:0); }
+  return geoCache[key] = { L, R, sl, mask };
+}
+/* recompõe a peça plana (cor + arte) e gera a textura cilíndrica + mangas */
+function prepView(view){
+  const src=flatCv[view], model=st.shirtModel;
+  composeView(view, src, { model, color:st.shirtColor, art:true, flat:true });
+  const g=analyzeView(view, src, model), p=pano[view].getContext('2d');
+  p.clearRect(0,0,PU,SH);
+  /* sem a franja translúcida da borda; linhas de mesma largura viram uma faixa só */
+  for(let y=0;y<SH;){ const l=g.L[y]+1, r=g.R[y]-1; let y2=y+1;
+    while(y2<SH && y2-y<40 && Math.abs(g.L[y2]-g.L[y])<.3 && Math.abs(g.R[y2]-g.R[y])<.3) y2++;
+    if(r-l>2) p.drawImage(src, l, y, r-l, y2-y, 0, y, PU, y2-y);
+    y=y2; }
+  /* mangas: só dependem de modelo/cor (a estampa nunca cai nelas) */
+  const skey=model+'|'+st.shirtColor+'|'+(photoReady?1:0);
+  if(prep[view] && prep[view].skey===skey){ prep[view] = { g, sprites:prep[view].sprites, skey }; return; }
+  const sprites = g.sl.map(sl => {
+    if(!sl) return null;
+    const w=sl.x1-sl.x0, c=mk(w,SH), x=c.getContext('2d'), id=src.getContext('2d').getImageData(sl.x0,0,w,SH);
+    for(let y=0;y<SH;y++) for(let i=0;i<w;i++) if(g.mask[y*SW+sl.x0+i]!==sl.id) id.data[(y*w+i)*4+3]=0;
+    x.putImageData(id,0,0);
+    const W=Math.ceil(sl.p1-sl.p0), H=Math.ceil(sl.q1-sl.q0), fr=mk(W,H), fx=fr.getContext('2d');
+    fx.setTransform(sl.D[0], sl.N[0], sl.D[1], sl.N[1], -(sl.A[0]*sl.D[0]+sl.A[1]*sl.D[1])-sl.p0, -(sl.A[0]*sl.N[0]+sl.A[1]*sl.N[1])-sl.q0);
+    fx.drawImage(c, sl.x0, 0);
+    const fd=fx.getImageData(0,0,W,H).data, NQ=Math.max(6,Math.round(H/13)), occ=new Uint8Array(NPB*NQ);
+    for(let y=0;y<H;y+=2) for(let x=0;x<W;x+=2) if(fd[(y*W+x)*4+3]>6) occ[Math.min(NQ-1,Math.floor(y/H*NQ))*NPB+Math.min(NPB-1,Math.floor(x/W*NPB))]=1;
+    fr.occ=occ; fr.NQ=NQ;
+    return fr;
+  });
+  prep[view] = { g, sprites, skey };
+}
+
+/* manga como tubo 3D: a foto da manga é fatiada em faixas ao longo do eixo e
+   cada faixa é enrolada num cilindro (frente da manga = metade da frente, costas = metade de trás) */
+function sleeveBody(view, i){
+  if(!prep[view]) return null;
+  const sl=prep[view].g.sl[i], fr=prep[view].sprites[i]; if(!sl||!fr) return null;
+  const m = view==='front' ? 1 : -1;               /* costas: espelha para coordenadas do corpo */
+  return { sl, fr, sg:m, A:[m*(sl.A[0]-CX), sl.A[1]], D:[m*sl.D[0], sl.D[1]], N:[m*sl.N[0], sl.N[1]] };
+}
+function armOf(s, ct, sn, wb){
+  const f=sleeveBody('front', s<0?0:1), b=sleeveBody('back', s<0?1:0);
+  if(!f && !b) return null;
+  const g=f||b, h=b||f;
+  return { parts:[f,b].filter(Boolean), z:-lerp(g.A[0], h.A[0], wb)*sn,
+    E:[lerp(g.A[0]+g.D[0]*g.sl.len, h.A[0]+h.D[0]*h.sl.len, wb), lerp(g.A[1]+g.D[1]*g.sl.len, h.A[1]+h.D[1]*h.sl.len, wb)],
+    D:[lerp(g.D[0],h.D[0],wb), lerp(g.D[1],h.D[1],wb)], N:(()=>{ const k=(g.N[0]*h.N[0]+g.N[1]*h.N[1])<0?-1:1, nx=lerp(g.N[0],k*h.N[0],wb), ny=lerp(g.N[1],k*h.N[1],wb), l=Math.hypot(nx,ny)||1; return [nx/l, ny/l]; })(),
+    open:lerp(g.sl.open, h.sl.open, wb) };
+}
+function drawArm(o, arm, ct, sn){
+  const list=[];
+  for(const sp of arm.parts){
+    const { sl, fr, sg, A, D, N } = sp, NQ=fr.NQ, W=fr.width, H=fr.height, dp=W/NPB, dq=H/NQ;
+    const radius = p => { const b=Math.max(0,Math.min(NPB-1,(p-sl.p0)/(sl.p1-sl.p0)*NPB-.5)), i=Math.floor(b), k=b-i; return Math.max(8, lerp(sl.rr[i], sl.rr[Math.min(NPB-1,i+1)], k)*1.06); };
+    /* malha projetada: cada ponto da foto da manga vai para a superfície de um cone */
+    const G=new Float32Array((NPB+1)*(NQ+1)*2), V=new Float32Array((NPB+1)*(NQ+1)*2);
+    for(let i=0;i<=NPB;i++){ const p=sl.p0+i*dp, r=radius(p), e=clamp01(p/sl.len), kap=lerp(.12,.85,e*e*(3-2*e));   /* achatado no cavado, redondo na barra */
+      for(let j=0;j<=NQ;j++){ const q=sl.q0+j*dq, sr=Math.max(-.97,Math.min(.97,q/r)), cph=Math.sqrt(1-sr*sr), Z=sg*kap*r*cph;
+        const X=A[0]+D[0]*p+N[0]*q, Y=A[1]+D[1]*p+N[1]*q, k=(i*(NQ+1)+j)*2;
+        G[k]=CX+X*ct+Z*sn; G[k+1]=Y;
+        const nx=N[0]*sr, nz=sg*cph/kap, nl=Math.hypot(nx, N[1]*sr, nz);
+        V[k]=(-nx*sn+nz*ct)/nl; V[k+1]=-X*sn+Z*ct; } }
+    for(let i=0;i<NPB;i++) for(let j=0;j<NQ;j++){
+      if(!fr.occ[j*NPB+i]) continue;
+      const k00=(i*(NQ+1)+j)*2, k10=((i+1)*(NQ+1)+j)*2, k01=k00+2, k11=k10+2;
+      const vis=(V[k00]+V[k10]+V[k01]+V[k11])/4, alpha=clamp01((vis+.15)/.15); if(alpha<=0) continue;
+      /* afim "médio" da célula (centro exato, erro dividido entre as bordas) */
+      const a=(G[k10]-G[k00]+G[k11]-G[k01])/2/dp, b=(G[k10+1]-G[k00+1]+G[k11+1]-G[k01+1])/2/dp, c=(G[k01]-G[k00]+G[k11]-G[k10])/2/dq, d=(G[k01+1]-G[k00+1]+G[k11+1]-G[k10+1])/2/dq, fx0=i*dp, fy0=j*dq;
+      const mx=(G[k00]+G[k10]+G[k01]+G[k11])/4, my=(G[k00+1]+G[k10+1]+G[k01+1]+G[k11+1])/4, fcx=fx0+dp/2, fcy=fy0+dq/2;
+      /* célula com margem de 2,5 px: cobre as frestas da curvatura entre células vizinhas */
+      const sx=Math.max(0,fx0-2.5), sy=Math.max(0,fy0-2.5), ex=Math.min(W,fx0+dp+2.5), ey=Math.min(H,fy0+dq+2.5);
+      list.push({ fr, sx, sy, w:ex-sx, h:ey-sy, t:[a,b,c,d,mx-a*fcx-c*fcy,my-b*fcx-d*fcy], alpha, z:(V[k00+1]+V[k11+1])/2 });
+    }
+  }
+  list.sort((p,q)=>p.z-q.z);
+  o.save();
+  for(const L of list){ o.globalAlpha=L.alpha; o.setTransform(...L.t); o.drawImage(L.fr, L.sx, L.sy, L.w, L.h, L.sx, L.sy, L.w, L.h); }
+  o.restore();
+  /* boca da manga: aparece quando a manga aponta para a câmera */
+  const toward=-arm.D[0]*sn, fade=clamp01((toward-.06)/.3);
+  if(fade>0){
+    const hex=shirtHex(), dark=lum(hex)<.3, ro=arm.open/2, pts=[];
+    for(let i=0;i<28;i++){ const ps=i/28*TAU, X=arm.E[0]+arm.N[0]*ro*Math.cos(ps), Y=arm.E[1]+arm.N[1]*ro*Math.cos(ps), Z=.8*ro*Math.sin(ps); pts.push([CX+X*ct+Z*sn, Y]); }
+    const ys=pts.map(q=>q[1]), y0=Math.min(...ys), y1=Math.max(...ys), g=o.createLinearGradient(0,y0,0,y1);
+    g.addColorStop(0, dark?'#0e0e11':mix(hex,-.4)); g.addColorStop(1, dark?'#1b1b1f':mix(hex,-.15));
+    o.save(); o.globalAlpha=fade; const path=toPath(pts,true); o.fillStyle=g; o.fill(path);
+    o.lineJoin='round'; o.lineWidth=7; o.strokeStyle=dark?mix(hex,.07):mix(hex,-.05); o.stroke(path);
+    o.lineWidth=1.5; o.strokeStyle=dark?'rgba(255,255,255,.09)':'rgba(255,255,255,.4)'; o.stroke(path); o.restore();
+  }
+}
+function drawShirt(cvs, deg){
+  const F=prep.front||prep.back, B=prep.back||prep.front; if(!F) return;
+  const th=deg*Math.PI/180, ct=Math.cos(th), sn=Math.sin(th);
+  const w=Math.hypot(ct, DEPTH*sn), ph=Math.atan2(DEPTH*sn, ct), wb=(1-ct)/2, half=PU/2, m=.9*sn*sn;
+  /* 1 · cilindro normalizado: cada coluna da tela busca o ponto visível da superfície */
+  const n=N2.getContext('2d'); n.globalCompositeOperation='source-over'; n.clearRect(0,0,PU,SH);
+  const x0=Math.max(0, Math.floor(half*(1-w))), x1=Math.min(PU, Math.ceil(half*(1+w)));
+  /* coluna da tela → (face, coluna da textura). Faixas adaptativas: largas onde o mapeamento é quase linear */
+  const col = px => { const r=Math.max(-1, Math.min(1, (px/half-1)/w)); let t=Math.asin(r)-ph; t=((t+Math.PI/2)%TAU+TAU)%TAU-Math.PI/2;
+    const f=t<=Math.PI/2, tau=f?t:t-Math.PI; return [f, (1+(1-m)*Math.sin(tau)+m*tau*2/Math.PI)/2*PU]; };
+  for(let px=x0; px<x1;){
+    const [f0,u0]=col(px); let W=Math.min(32, x1-px), f1, u1;
+    for(;;){ [f1,u1]=col(px+W); if(W<=2) break; const [fm,um]=col(px+W/2); if(f1===f0 && fm===f0 && Math.abs((u0+u1)/2-um)<.3) break; W=Math.max(2, W>>1); }
+    let sw = f1===f0 ? u1-u0 : .5, su = u0;
+    if(sw<.5){ su=u0-(.5-sw)/2; sw=.5; }
+    n.drawImage(f0?pano.front:pano.back, Math.max(0,Math.min(PU-sw,su)), 0, sw, SH, px, 0, W, SH);
+    px+=W;
+  }
+  /* sombreamento cilíndrico extra nas laterais (só quando girado) */
+  const e=Math.abs(sn);
+  if(e>.02){ n.globalCompositeOperation='source-atop'; const g=n.createLinearGradient(x0,0,x1,0);
+    [[0,.34],[.12,.15],[.3,.04],[.5,0],[.7,.02],[.88,.13],[1,.32]].forEach(([o,v])=>g.addColorStop(o,`rgba(0,0,0,${(v*e).toFixed(3)})`));
+    n.fillStyle=g; n.fillRect(x0,0,x1-x0,SH); n.globalCompositeOperation='source-over'; }
+  /* 2 · volta para a silhueta real, linha a linha (frente ↔ costas interpoladas) */
+  const o=OUT.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalAlpha=1; o.clearRect(0,0,SW,SH);
+  const arms=[-1,1].map(s=>armOf(s,ct,sn,wb)).filter(Boolean).sort((p,q)=>p.z-q.z);
+  for(const a of arms) if(a.z<0) drawArm(o,a,ct,sn);
+  /* linhas com a mesma largura viram uma faixa só (bem menos chamadas de desenho) */
+  const gF=F.g, gB=B.g;
+  let y0=-1, c0=0, a0=0, cs=0, as=0, nr=0;
+  const flush = y => { if(y0>=0) o.drawImage(N2, 0, y0, PU, y-y0, cs/nr-as/nr, y0, 2*as/nr, y-y0); y0=-1; };
+  for(let y=0;y<SH;y++){
+    const hf=gF.R[y]>gF.L[y], hb=gB.R[y]>gB.L[y]; if(!hf&&!hb){ flush(y); continue; }
+    const cf=(gF.L[y]+gF.R[y])/2-CX, af=(gF.R[y]-gF.L[y])/2, cb=CX-(gB.L[y]+gB.R[y])/2, ab=(gB.R[y]-gB.L[y])/2;
+    const xc = hf&&hb ? lerp(cf,cb,wb) : hf?cf:cb, a = hf&&hb ? lerp(af,ab,wb) : hf?af:ab, cx=CX+xc*ct;
+    if(y0>=0 && (Math.abs(cx-c0)>.35 || Math.abs(a-a0)>.35 || y-y0>=48)) flush(y);
+    if(y0<0){ y0=y; c0=cx; a0=a; cs=0; as=0; nr=0; }
+    cs+=cx; as+=a; nr++;
+  }
+  flush(SH);
+  for(const a of arms) if(a.z>=0) drawArm(o,a,ct,sn);
+  /* 3 · palco: sombra suave + peça */
+  const c=cvs.getContext('2d'); c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
+  /* sombra calculada em 1/4 da resolução (mesmo visual, custo mínimo) */
+  const sh=SHD.getContext('2d'); sh.clearRect(0,0,SHD.width,SHD.height);
+  sh.save(); sh.shadowColor='rgba(30,15,41,.26)'; sh.shadowBlur=11; sh.shadowOffsetX=OFF; sh.shadowOffsetY=6.5; sh.drawImage(OUT,-OFF,0,SHD.width,SHD.height); sh.restore();
+  c.drawImage(SHD,0,0,SW,SH);
+  c.drawImage(OUT,0,0);
+}
+
+/* =========================================================
+   PALCO · palco travado (overflow oculto) + render por ângulo
    ========================================================= */
 const stage = document.getElementById('stage');
 const mock = document.createElement('div'); mock.className='mock';
 const turn = document.createElement('div'); turn.className='turn';
-const cv = { front:mk(SW,SH), side:mk(SW,SH), back:mk(SW,SH), mug:mk(MW,MH) };
+const cv = { shirt:mk(SW,SH), mug:mk(MW,MH) };
 Object.values(cv).forEach(c=>turn.append(c));
 mock.append(turn); stage.prepend(mock);
 const mugTex = mk(2,2);
@@ -2115,43 +2318,49 @@ let theta = 0, rot = 0, anim = null, raf = 0, curView = null;
 function fit(){
   const r = mock.getBoundingClientRect(); if(!r.width) return;
   const set=(c,w,h)=>{ const k=Math.min(r.width/w, r.height/h); c.style.width=(w*k)+'px'; c.style.height=(h*k)+'px'; };
-  ['front','side','back'].forEach(k=>set(cv[k],SW,SH)); set(cv.mug,MW,MH);
+  set(cv.shirt,SW,SH); set(cv.mug,MW,MH);
 }
 new ResizeObserver(fit).observe(stage);
 
 function render(){
-  const shirt = st.product==='shirt';
+  const shirt = st.product==='shirt', want = shirt ? 'shirt' : 'mug';
+  if(curView!==want){ cv.shirt.style.display = shirt?'block':'none'; cv.mug.style.display = shirt?'none':'block'; curView=want; }
   if(shirt){
-    const q = Math.round(theta/90), k = ((q%4)+4)%4, o = theta - q*90;
-    const view = ['front','side','back','side'][k];
-    if(dirty[view]){ composeView(view, cv[view]); dirty[view]=false; }
-    if(view!==curView || k===3 || k===1){ ['front','side','back','mug'].forEach(n=>cv[n].style.display = n===view ? 'block' : 'none'); curView=view; }
-    cv.side.style.transform = k===3 ? 'scaleX(-1)' : '';
-    turn.style.transform = `rotateY(${(o*1.1).toFixed(2)}deg)`;
+    /* só recompõe a face que aparece neste ângulo (a outra fica para quando girar) */
+    const a=((theta%360)+360)%360, need={ front:Math.abs(a-180)>1e-6, back:a>1e-6 && a<360-1e-6 };
+    for(const v of ['front','back']) if(need[v] && (dirty[v] || !prep[v])){ prepView(v); dirty[v]=false; }
+    drawShirt(cv.shirt, theta);
   } else {
-    if(curView!=='mug'){ ['front','side','back'].forEach(n=>cv[n].style.display='none'); cv.mug.style.display='block'; curView='mug'; }
-    turn.style.transform = '';
     if(dirty.mugTex){ buildMugTex(mugTex, mugArt); dirty.mugTex=false; }
     drawMug(cv.mug.getContext('2d'), st.mugHex, rot, mugTex);
   }
 }
 const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
-let hold = false, vel = 0, lastT = 0;
-addEventListener('sublima:hold', e => { hold = !!e.detail; if(hold) anim = null; hint && hint.classList.add('off'); kick(); });
+let hold = false, vel = 0, lastT = 0, fling = 0;
+addEventListener('sublima:hold', e => { hold = !!e.detail; if(hold){ anim = null; fling = 0; } hint && hint.classList.add('off'); kick(); });
+function syncViewBtns(){
+  if(st.product!=='shirt') return;
+  const k=((Math.round(theta/90)%4)+4)%4;
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on', b.dataset.view===['frente','lateral','verso','lateral'][k]));
+}
 function loop(now){
   raf = 0;
   const dt = lastT ? Math.min(.05,(now-lastT)/1000) : 1/60; lastT = now;
   vel += ((hold?1:0) - vel) * Math.min(1, dt*(hold?7:5.5));
   if(Math.abs(vel) > .003){ if(st.product==='shirt') theta += vel*150*dt; else rot -= vel*2.7*dt; }
+  if(fling && !drag){ if(st.product==='shirt') theta += fling*dt; else rot += fling*dt;
+    fling *= Math.exp(-dt*3.4);
+    if(Math.abs(fling) < (st.product==='shirt' ? 3 : .05)){ fling = 0; syncViewBtns(); } }
   if(anim){ const k = Math.min((now-anim.t0)/anim.dur,1), e = anim.linear ? k : ease(k), v = anim.from + (anim.to-anim.from)*e;
     if(anim.kind==='shirt') theta=v; else rot=v; if(k>=1) anim=null; }
   render();
-  if(anim || hold || Math.abs(vel) > .003) raf = requestAnimationFrame(loop); else { lastT = 0; vel = 0; }
+  if(anim || hold || fling || Math.abs(vel) > .003) raf = requestAnimationFrame(loop); else { lastT = 0; vel = 0; }
 }
 const kick = () => { if(!raf) raf = requestAnimationFrame(loop); };
 function animate(kind, to, dur=700, linear=false){
   const from = kind==='shirt' ? theta : rot;
   if(reduce) dur = 1;
+  fling = 0;
   anim = { kind, from, to, t0: performance.now(), dur, linear }; kick();
 }
 const near = (cur, target, period) => target + Math.round((cur-target)/period)*period;
@@ -2161,7 +2370,7 @@ addEventListener('sublima:change', e => {
   if(k==='model'){ dirty.front=dirty.side=dirty.back=true; }
   if(k==='color'){ dirty.front=dirty.side=dirty.back=true; }
   if(k==='art' || k==='side'){ dirty.front=dirty.back=true; dirty.mugTex=true; }
-  if(k==='product'){ dirty.front=dirty.side=dirty.back=true; }
+  if(k==='product'){ dirty.front=dirty.side=dirty.back=true; fling=0; }
   kick();
 });
 addEventListener('sublima:view', e => {
@@ -2169,25 +2378,29 @@ addEventListener('sublima:view', e => {
   if(st.product==='shirt'){
     if(v==='spin') return animate('shirt', theta+360, 2600, true);
     if(v==='ambos') return animate('shirt', near(theta,0,360)+360, 2400);
-    const t = { frente:0, verso:180, lateral:90 }[v]; animate('shirt', near(theta,t,360), 650);
+    const t = { frente:0, verso:180, lateral:90 }[v]; animate('shirt', near(theta,t,360), 900);
   } else {
     if(v==='spin') return animate('mug', rot-TAU, 2800, true);
     if(v==='ambos') return animate('mug', near(rot,0,TAU)-TAU, 2600);
-    const t = { frente:0, verso:Math.PI, lateral:1.22 }[v]; animate('mug', near(rot,t,TAU), 800);
+    const t = { frente:0, verso:Math.PI, lateral:1.22 }[v]; animate('mug', near(rot,t,TAU), 900);
   }
 });
 
-/* arrastar para girar (mouse e toque) */
+/* arrastar para girar (mouse e toque) com inércia suave ao soltar */
 const hint = document.getElementById('hint');
 new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ setTimeout(()=>hint&&hint.classList.add('off'),4500); o.disconnect(); } }).observe(stage);
 let drag = null;
-mock.addEventListener('pointerdown', e => { drag = { x:e.clientX, theta, rot, id:e.pointerId }; anim=null; mock.setPointerCapture(e.pointerId); mock.classList.add('grab'); hint && hint.classList.add('off'); });
-mock.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x;
+mock.addEventListener('pointerdown', e => { if(e.button>0) return; e.preventDefault(); drag = { x:e.clientX, theta, rot, id:e.pointerId, lx:e.clientX, lt:performance.now(), v:0 }; anim=null; fling=0;
+  try{ mock.setPointerCapture(e.pointerId); }catch(_){} mock.classList.add('grab'); hint && hint.classList.add('off'); });
+mock.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, now=performance.now(), dtm=(now-drag.lt)/1000;
+  if(dtm>.004){ drag.v = drag.v*.6 + (e.clientX-drag.lx)/dtm*.4; drag.lx=e.clientX; drag.lt=now; }
   if(st.product==='shirt') theta = drag.theta + dx*.42; else rot = drag.rot - dx*.011; kick(); });
-const end = () => { if(!drag) return; drag=null; mock.classList.remove('grab');
-  if(st.product==='shirt'){ animate('shirt', Math.round(theta/90)*90, 380);
-    const k=((Math.round(theta/90)%4)+4)%4; document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on', b.dataset.view===['frente','lateral','verso','lateral'][k])); } };
-mock.addEventListener('pointerup', end); mock.addEventListener('pointercancel', end);
+const end = e => { if(!drag || (e && e.pointerId!==drag.id)) return;
+  const v = performance.now()-drag.lt > 90 ? 0 : drag.v; drag=null; mock.classList.remove('grab');
+  if(!reduce){ fling = st.product==='shirt' ? Math.max(-900,Math.min(900, v*.42)) : Math.max(-16,Math.min(16, -v*.011)); }
+  if(Math.abs(fling) < (st.product==='shirt' ? 3 : .05)) fling = 0;
+  syncViewBtns(); kick(); };
+mock.addEventListener('pointerup', end); mock.addEventListener('pointercancel', end); mock.addEventListener('lostpointercapture', end);
 
 /* mini prévia ao vivo no topo da página */
 const mini = document.getElementById('heroMug');
@@ -2227,7 +2440,7 @@ S.renderMug = (art, o={}) => {
   return out;
 };
 S.loadEngine = () => {};
-S.setAngle = v => { if(st.product==='shirt') theta=v; else rot=v; anim=null; render(); };
+S.setAngle = v => { if(st.product==="shirt") theta=v; else rot=v; anim=null; fling=0; render(); };
 S.ready = true;
 fit(); render();
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(()=>{ Object.keys(shirtCache).forEach(k=>delete shirtCache[k]); dirty.front=dirty.side=dirty.back=true; kick(); });
