@@ -188,14 +188,15 @@ section.blk{padding:72px 0}
 .studio-grid{display:grid;gap:16px;align-items:start}
 .stage-wrap{position:sticky;top:calc(var(--header-h) + 6px);z-index:5}
 .stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
-.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
-.mock.grab{cursor:grabbing}
-/* iOS: nenhum destaque, lupa, seleção ou menu nativo sobre o palco do giro */
+.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+/* palco do giro é só visualização: sem toque, seleção ou menu nativo; a página rola normalmente por cima */
 .stage-wrap,.stage,.mock,.turn,.turn canvas{-webkit-tap-highlight-color:rgba(0,0,0,0)!important;-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
-.mock,.turn,.turn canvas{touch-action:none!important}
-.turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
-.turn canvas{grid-area:1/1;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;pointer-events:none}
-.stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.mock,.turn,.turn canvas{pointer-events:none!important}
+.stage .seg,.stage .seg button,.stage .views,.stage .views button,.stage .live-price{pointer-events:auto!important}
+.turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.turn canvas{grid-area:1/1;display:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;pointer-events:none}
+.stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap;max-width:calc(100% - 24px)}
+@media (max-width:520px){.stage .hint{white-space:normal;text-align:center;line-height:1.3;width:max-content;font-size:11px;padding:7px 12px;gap:6px}.stage .hint svg{display:none}}
 .stage .hint.off{opacity:0}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
 .spinner{width:42px;height:42px;border-radius:50%;border:4px solid rgba(30,15,41,.12);border-top-color:var(--coral);animation:spin 1s linear infinite;margin:0 auto 12px}
@@ -658,7 +659,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
               <button type="button" data-product="mug" aria-pressed="false"><svg><use href="#i-mug"/></svg>Caneca<span class="x3d"> 3D</span></button>
             </div>
           </div>
-          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar · segure 360° para rodar</div>
+          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Use os botões abaixo para girar e ver todos os ângulos</div>
           <div class="views" role="group" aria-label="Ângulo de visão">
             <button type="button" data-view="frente" class="on">Frente</button>
             <button type="button" data-view="verso">Verso</button>
@@ -1408,17 +1409,27 @@ $$('[data-side]').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 function setActiveView(v){ $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v)); }
-$$('[data-view]').forEach(b=>b.addEventListener('click',e=>{
-  if(b.dataset.view==='spin'){ if(e.detail===0){ setActiveView('spin'); S.view('spin'); } return; }
-  setActiveView(b.dataset.view); S.view(b.dataset.view);
-}));
-/* 360°: clicar e segurar gira sem parar; soltar desacelera e para no ângulo atual */
-(()=>{ const b=$('[data-view=spin]'); let on=false;
-  const start=e=>{ if(e.button>0) return; e.preventDefault(); on=true; try{ b.setPointerCapture(e.pointerId); }catch(_){} setActiveView('spin'); b.classList.add('holding'); window.dispatchEvent(new CustomEvent('sublima:hold',{detail:true})); };
-  const stop=()=>{ if(!on) return; on=false; b.classList.remove('holding'); window.dispatchEvent(new CustomEvent('sublima:hold',{detail:false})); };
-  b.addEventListener('pointerdown',start); ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,stop));
+/* 360°: um toque liga o giro contínuo (outro toque, ou Frente/Verso/Lateral, para);
+   segurar gira enquanto o dedo/mouse estiver pressionado e para ao soltar */
+const spinCtl = (()=>{ const b=$('[data-view=spin]'); let auto=false, pressing=false, t0=0, spinning=false;
+  const set=on=>{ if(on===spinning) return; spinning=on; b.classList.toggle('holding',on); b.setAttribute('aria-pressed',String(on)); window.dispatchEvent(new CustomEvent('sublima:hold',{detail:on})); };
+  const stop=()=>{ auto=false; pressing=false; set(false); };
+  b.setAttribute('aria-pressed','false');
+  b.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    pressing=true; t0=performance.now(); setActiveView('spin'); set(true); });
+  const up=()=>{ if(!pressing) return; pressing=false;
+    if(performance.now()-t0 < 320){ auto=!auto; if(!auto) set(false); }   /* toque rápido: alterna */
+    else { auto=false; set(false); } };                                    /* segurou: para ao soltar */
+  b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up); b.addEventListener('lostpointercapture',up);
+  b.addEventListener('click',e=>{ if(e.detail===0){ auto=!auto; setActiveView('spin'); set(auto); } });   /* teclado */
   b.addEventListener('contextmenu',e=>e.preventDefault());
+  return { stop, get on(){ return spinning; } };
 })();
+$$('[data-view]').forEach(b=>{ if(b.dataset.view==='spin') return; b.addEventListener('click',()=>{
+  spinCtl.stop(); setActiveView(b.dataset.view); S.view(b.dataset.view);
+}); });
+/* qualquer escolha de vista vinda de outro lugar (lado da estampa, produto) também para o giro automático */
+addEventListener('sublima:view', e=>{ if(e.detail!=='spin' && spinCtl.on) spinCtl.stop(); });
 
 /* Upload */
 const MAX=15*1024*1024;
@@ -2364,8 +2375,6 @@ const cv = { shirt:mk(SW,SH), mug:mk(MW,MH) };
 cv.shirt.getContext('2d', { alpha:false });   /* opaco: mesmo se o Safari repintar a camada durante o toque, não há transparência para piscar */
 let bgGeo = null;
 Object.values(cv).forEach(c=>{ c.setAttribute('draggable','false'); c.setAttribute('aria-hidden','true'); turn.append(c); });
-['touchstart','touchmove'].forEach(t=>mock.addEventListener(t, e=>{ if(e.cancelable) e.preventDefault(); }, { passive:false }));
-['dragstart','selectstart','contextmenu'].forEach(t=>mock.addEventListener(t, e=>e.preventDefault()));
 mock.append(turn); stage.prepend(mock);
 const mugTex = mk(2,2);
 const dirty = { front:true, side:true, back:true, mugTex:true, mug:true };
@@ -2423,7 +2432,7 @@ function loop(now){
   if(anim){ const k = Math.min((now-anim.t0)/anim.dur,1), e = anim.linear ? k : ease(k), v = anim.from + (anim.to-anim.from)*e;
     if(anim.kind==='shirt') theta=v; else rot=v; if(k>=1) anim=null; }
   render();
-  if(anim || hold || fling || Math.abs(vel) > .003) raf = requestAnimationFrame(loop); else { lastT = 0; vel = 0; }
+  if(anim || hold || fling || Math.abs(vel) > .003) raf = requestAnimationFrame(loop); else { if(lastT && !hold) syncViewBtns(); lastT = 0; vel = 0; }
 }
 const kick = () => { if(!raf) raf = requestAnimationFrame(loop); };
 function animate(kind, to, dur=700, linear=false){
@@ -2455,23 +2464,10 @@ addEventListener('sublima:view', e => {
   }
 });
 
-/* arrastar para girar (mouse e toque) com inércia suave ao soltar */
+/* o palco é só visualização: a rotação vem exclusivamente dos botões Frente / Verso / Lateral / 360° */
 const hint = document.getElementById('hint');
-new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ setTimeout(()=>hint&&hint.classList.add('off'),4500); o.disconnect(); } }).observe(stage);
-let drag = null;
-mock.addEventListener('pointerdown', e => { if(e.button>0) return; e.preventDefault();
-  if(st.product==='shirt'){ clearTimeout(prepIdle); prepIdle=0; for(const v of ['front','back']) if(dirty[v] || !prep[v]){ prepView(v); dirty[v]=false; } }   /* texturas prontas antes de mexer */
-  drag = { x:e.clientX, theta, rot, id:e.pointerId, lx:e.clientX, lt:performance.now(), v:0 }; anim=null; fling=0;
-  try{ mock.setPointerCapture(e.pointerId); }catch(_){} mock.classList.add('grab'); hint && hint.classList.add('off'); });
-mock.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, now=performance.now(), dtm=(now-drag.lt)/1000;
-  if(dtm>.004){ drag.v = drag.v*.6 + (e.clientX-drag.lx)/dtm*.4; drag.lx=e.clientX; drag.lt=now; }
-  if(st.product==='shirt') theta = drag.theta + dx*.42; else rot = drag.rot - dx*.011; kick(); });
-const end = e => { if(!drag || (e && e.pointerId!==drag.id)) return;
-  const v = performance.now()-drag.lt > 90 ? 0 : drag.v; drag=null; mock.classList.remove('grab');
-  if(!reduce){ fling = st.product==='shirt' ? Math.max(-900,Math.min(900, v*.42)) : Math.max(-16,Math.min(16, -v*.011)); }
-  if(Math.abs(fling) < (st.product==='shirt' ? 3 : .05)) fling = 0;
-  syncViewBtns(); kick(); };
-mock.addEventListener('pointerup', end); mock.addEventListener('pointercancel', end); mock.addEventListener('lostpointercapture', end);
+new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ setTimeout(()=>hint&&hint.classList.add('off'),6000); o.disconnect(); } }).observe(stage);
+const drag = null;
 
 /* mini prévia ao vivo no topo da página */
 const mini = document.getElementById('heroMug');
