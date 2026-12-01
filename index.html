@@ -188,10 +188,10 @@ section.blk{padding:72px 0}
 .studio-grid{display:grid;gap:16px;align-items:start}
 .stage-wrap{position:sticky;top:calc(var(--header-h) + 6px);z-index:5}
 .stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
-.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;contain:strict;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 .mock.grab{cursor:grabbing}
-.turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden}
-.turn canvas{grid-area:1/1;display:none;touch-action:none}
+.turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+.turn canvas{grid-area:1/1;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;pointer-events:none}
 .stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .stage .hint.off{opacity:0}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
@@ -2113,7 +2113,8 @@ const SLTMP = mk(1,1);
 const sprCv = { front:[mk(1,1),mk(1,1)], back:[mk(1,1),mk(1,1)] };
 const fit2 = (c,w,h) => { if(c.width!==w || c.height!==h){ c.width=w; c.height=h; } else c.getContext('2d').clearRect(0,0,w,h); return c; };
 const pano = { front:mk(PU,SH), back:mk(PU,SH) };
-const N2 = mk(PU,SH), OUT = mk(SW,SH), SHD = mk(SW/4,SH/4);
+const N2 = mk(PU,SH), OUT = mk(SW,SH), SHD = mk(SW/4,SH/4), COMP = mk(SW,SH);
+COMP.getContext('2d', { willReadFrequently:true });   /* só ele é lido com getImageData: os canvases do palco nunca saem da GPU */
 const prep = { front:null, back:null };
 const geoCache = {};
 const lerp = (a,b,t) => a+(b-a)*t;
@@ -2170,7 +2171,7 @@ function analyzeView(view, src, model){
 }
 /* recompõe a peça plana (cor + arte) e gera a textura cilíndrica + mangas */
 function prepView(view){
-  const src=OUT, model=st.shirtModel;          /* OUT só é usado no giro; o palco mantém o último quadro */
+  const src=COMP, model=st.shirtModel;
   composeView(view, src, { model, color:st.shirtColor, art:true, flat:true });
   const g=analyzeView(view, src, model), p=pano[view].getContext('2d');
   p.setTransform(1,0,0,1,0,0); p.clearRect(0,0,PU,SH);
@@ -2334,7 +2335,9 @@ const stage = document.getElementById('stage');
 const mock = document.createElement('div'); mock.className='mock';
 const turn = document.createElement('div'); turn.className='turn';
 const cv = { shirt:mk(SW,SH), mug:mk(MW,MH) };
-Object.values(cv).forEach(c=>turn.append(c));
+Object.values(cv).forEach(c=>{ c.setAttribute('draggable','false'); c.setAttribute('aria-hidden','true'); turn.append(c); });
+['touchstart','touchmove'].forEach(t=>mock.addEventListener(t, e=>{ if(e.cancelable) e.preventDefault(); }, { passive:false }));
+['dragstart','selectstart','contextmenu'].forEach(t=>mock.addEventListener(t, e=>e.preventDefault()));
 mock.append(turn); stage.prepend(mock);
 const mugTex = mk(2,2);
 const dirty = { front:true, side:true, back:true, mugTex:true, mug:true };
@@ -2424,7 +2427,9 @@ addEventListener('sublima:view', e => {
 const hint = document.getElementById('hint');
 new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ setTimeout(()=>hint&&hint.classList.add('off'),4500); o.disconnect(); } }).observe(stage);
 let drag = null;
-mock.addEventListener('pointerdown', e => { if(e.button>0) return; e.preventDefault(); drag = { x:e.clientX, theta, rot, id:e.pointerId, lx:e.clientX, lt:performance.now(), v:0 }; anim=null; fling=0;
+mock.addEventListener('pointerdown', e => { if(e.button>0) return; e.preventDefault();
+  if(st.product==='shirt'){ clearTimeout(prepIdle); prepIdle=0; for(const v of ['front','back']) if(dirty[v] || !prep[v]){ prepView(v); dirty[v]=false; } }   /* texturas prontas antes de mexer */
+  drag = { x:e.clientX, theta, rot, id:e.pointerId, lx:e.clientX, lt:performance.now(), v:0 }; anim=null; fling=0;
   try{ mock.setPointerCapture(e.pointerId); }catch(_){} mock.classList.add('grab'); hint && hint.classList.add('off'); });
 mock.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, now=performance.now(), dtm=(now-drag.lt)/1000;
   if(dtm>.004){ drag.v = drag.v*.6 + (e.clientX-drag.lx)/dtm*.4; drag.lx=e.clientX; drag.lt=now; }
