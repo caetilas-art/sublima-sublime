@@ -250,6 +250,21 @@ section.blk{padding:72px 0}
 .file{display:none;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--salvia-soft);margin-top:10px}
 .file.show{display:flex}
 .file .th{width:52px;height:52px;border-radius:12px;background:#fff center/contain no-repeat;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.file .th.alpha{background-color:#fff;background-image:var(--img),conic-gradient(#e9e4ec 25%,#fff 0 50%,#e9e4ec 0 75%,#fff 0);background-size:contain,12px 12px;background-repeat:no-repeat,repeat;background-position:center,0 0}
+.ai{margin-top:10px;border-radius:16px;padding:12px;background:linear-gradient(135deg,#F4EEFB,#FFF1EA);box-shadow:inset 0 0 0 1px rgba(110,59,184,.14)}
+.ai-msg{display:flex;gap:8px;align-items:flex-start;font:700 13.5px/1.35 var(--f-title);color:var(--roxo)}
+.ai-msg small{display:block;font:500 12px/1.4 var(--f-ui);color:var(--texto);margin-top:3px}
+.ai-spin{width:16px;height:16px;flex:none;margin-top:1px;border-radius:50%;border:2.5px solid rgba(110,59,184,.25);border-top-color:#6E3BB8;animation:spin .8s linear infinite}
+.ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ai-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid #E2D6F0;background:#fff;font:700 12.5px/1.15 var(--f-title);color:var(--tinta);text-align:left;transition:border-color .2s,background .2s,transform .2s}
+.ai-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--coral)}
+.ai-btn svg{width:15px;height:15px;flex:none;color:#6E3BB8}
+.ai-btn[aria-pressed=true]{border-color:var(--coral);background:var(--coral-soft)}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-dot{width:16px;height:16px;flex:none;border-radius:50%;background:linear-gradient(135deg,#1E0F29 50%,#fff 50%);box-shadow:inset 0 0 0 1.5px #1E0F29}
+.ai-btn.pulse{animation:aipulse 1.6s ease-in-out 3}
+@keyframes aipulse{50%{box-shadow:0 0 0 5px rgba(255,90,31,.22);border-color:var(--coral)}}
+.ai-tip{margin-top:8px;font:600 12.5px/1.4 var(--f-ui);color:var(--salvia-2)}
 .file div{min-width:0;flex:1}
 .file b{display:block;font:700 14px/1.2 var(--f-title);color:var(--salvia-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file small{font-size:12px;color:var(--salvia-2)}
@@ -630,15 +645,23 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
         <div class="ctl">
           <div class="ctl-h"><h3><span class="n">4</span>Sua arte</h3><button type="button" class="link-btn" id="resetArt">Centralizar</button></div>
           <label class="drop" id="drop">
-            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml">
             <span class="ico"><svg><use href="#i-up"/></svg></span>
             <b>Enviar arte ou logo</b>
-            <small>PNG, JPEG ou SVG de até 15 MB. Toque aqui ou arraste o arquivo.</small>
+            <small>PNG, JPG, WEBP ou SVG de até 15 MB. A gente tira o fundo e deixa a arte nítida pra você.</small>
           </label>
           <div class="file" id="fileBox">
             <span class="th" id="fileThumb"></span>
             <div><b id="fileName">arquivo.png</b><small id="fileInfo">Aplicada no 3D</small></div>
             <button type="button" id="fileRemove" aria-label="Remover arte"><svg><use href="#i-x"/></svg></button>
+          </div>
+          <div class="ai" id="aiBox" hidden>
+            <p class="ai-msg" id="aiMsg" role="status" aria-live="polite"></p>
+            <div class="ai-btns">
+              <button type="button" class="ai-btn" id="aiBg" aria-pressed="true"><svg><use href="#i-spark"/></svg><span>Fundo removido</span></button>
+              <button type="button" class="ai-btn" id="aiWhite" aria-pressed="false"><span class="ai-dot"></span><span>Branco p/ tecido escuro</span></button>
+            </div>
+            <p class="ai-tip" id="aiTip" hidden></p>
           </div>
           <div class="sliders">
             <div class="rng"><label for="rScale">Tamanho <output id="oScale">100%</output></label><input type="range" id="rScale" min="30" max="180" value="100"></div>
@@ -1115,6 +1138,7 @@ $('#checkout').addEventListener('click',()=>{
     `✅ *Valor Total:* ${brl(c.total)}`,'',
     `Ajustes da arte: tamanho ${Math.round(state.art.scale*100)}%, posição ${state.art.x}/${state.art.y}, rotação ${state.art.rot}°.`
   ];
+  const trat=S.artTreatment&&S.artTreatment(); if(trat) lines.push(`🪄 Tratamento da arte no estúdio: ${trat}.`);
   if(state.collection) lines.push(`Coleção: ${state.collection}`);
   lines.push('','Pode confirmar prazo e forma de entrega?');
   openWpp(lines.join('\n'));
@@ -1190,36 +1214,234 @@ $$('[data-view]').forEach(b=>b.addEventListener('click',e=>{
 
 /* Upload */
 const MAX=15*1024*1024;
-function clearUpload(silent){ $('#fileBox').classList.remove('show'); $('#fileInput').value=''; if(!silent){ state.collection=null; loadDefaultArt(); } }
+/* =========================================================
+   IA SUBLIMA · remoção de fundo + vetorização, 100% no navegador
+   (nenhum arquivo do cliente sai do aparelho)
+   ========================================================= */
+const TRACER_URL='https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js';
+let tracerP=null;
+function loadTracer(){
+  if(window.ImageTracer) return Promise.resolve(window.ImageTracer);
+  if(!tracerP) tracerP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=TRACER_URL; sc.async=true; sc.crossOrigin='anonymous';
+    sc.onload=()=>window.ImageTracer?res(window.ImageTracer):rej(new Error('tracer')); sc.onerror=()=>{ tracerP=null; rej(new Error('tracer')); }; document.head.append(sc); });
+  return tracerP;
+}
+const proc={ token:0, name:null, size:0, original:null, removed:null, vector:null, vectorWhite:null, svgSrc:false,
+  hadAlpha:false, bgColor:null, photo:false, bg:true, white:false, didRemove:false, didVector:false, dark:false, busy:false, cache:{} };
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+const loadImage=url=>new Promise((res,rej)=>{ const i=new Image(); i.decoding='async'; i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+const ctx2d=c=>c.getContext('2d',{willReadFrequently:true});
+function toCanvas(img,max=1400){
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, k=Math.min(1,max/Math.max(iw,ih));
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(iw*k)); c.height=Math.max(1,Math.round(ih*k));
+  ctx2d(c).drawImage(img,0,0,c.width,c.height); return c;
+}
+/* lê as bordas: cor de fundo dominante, se já é transparente e se o fundo é liso */
+function analyze(c){
+  const w=c.width,h=c.height,d=ctx2d(c).getImageData(0,0,w,h).data, bucket=new Map(), border=[];
+  const st=Math.max(1,Math.floor((w+h)/700));
+  const add=i=>{ const p=i*4; border.push(p); if(d[p+3]<200) return; const k=(d[p]>>4)<<8|(d[p+1]>>4)<<4|(d[p+2]>>4); bucket.set(k,(bucket.get(k)||0)+1); };
+  for(let x=0;x<w;x+=st){ add(x); add((h-1)*w+x); }
+  for(let y=0;y<h;y+=st){ add(y*w); add(y*w+w-1); }
+  let tb=0; for(const p of border) if(d[p+3]<200) tb++;
+  let ta=0,n=0; for(let p=3;p<d.length;p+=4*23){ n++; if(d[p]<200) ta++; }
+  const hadAlpha = tb>border.length*.05 || ta>n*.02;
+  let best=0,key=-1; bucket.forEach((v,k)=>{ if(v>best){ best=v; key=k; } });
+  let r=0,g=0,b=0,m=0; for(const p of border){ if(d[p+3]<200) continue; if(((d[p]>>4)<<8|(d[p+1]>>4)<<4|(d[p+2]>>4))===key){ r+=d[p]; g+=d[p+1]; b+=d[p+2]; m++; } }
+  const bg=m?[r/m,g/m,b/m]:[255,255,255];
+  let near=0,cnt=0; for(const p of border){ if(d[p+3]<200) continue; cnt++; const dr=d[p]-bg[0],dg=d[p+1]-bg[1],db=d[p+2]-bg[2]; if(dr*dr+dg*dg+db*db<45*45) near++; }
+  return { hadAlpha, bg, uniform: cnt?near/cnt:0 };
+}
+/* recorta margens transparentes para a arte ocupar o tamanho certo */
+function trim(c){
+  const w=c.width,h=c.height,d=ctx2d(c).getImageData(0,0,w,h).data; let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(d[(y*w+x)*4+3]>10){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if(x1<0) return c;
+  const pad=2; x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad); x1=Math.min(w-1,x1+pad); y1=Math.min(h-1,y1+pad);
+  const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1; ctx2d(o).drawImage(c,-x0,-y0); return o;
+}
+/* remoção de fundo: preenchimento a partir das bordas + miolos com a mesma cor + borda suave sem halo */
+function removeBg(src,bg){
+  const w=src.width,h=src.height,c=document.createElement('canvas'); c.width=w; c.height=h; const x=ctx2d(c); x.drawImage(src,0,0);
+  const id=x.getImageData(0,0,w,h), d=id.data, N=w*h, D=new Float32Array(N);
+  for(let i=0;i<N;i++){ const p=i*4, dr=d[p]-bg[0], dg=d[p+1]-bg[1], db=d[p+2]-bg[2]; D[i]=Math.sqrt(dr*dr+dg*dg+db*db); }
+  const T=60, LO=22, HI=105, mask=new Uint8Array(N), q=new Int32Array(N); let qh=0,qt=0;
+  const seed=i=>{ if(!mask[i]&&D[i]<T){ mask[i]=1; q[qt++]=i; } };
+  for(let X=0;X<w;X++){ seed(X); seed((h-1)*w+X); } for(let Y=0;Y<h;Y++){ seed(Y*w); seed(Y*w+w-1); }
+  while(qh<qt){ const i=q[qh++], X=i%w; if(X>0) seed(i-1); if(X<w-1) seed(i+1); if(i>=w) seed(i-w); if(i<N-w) seed(i+w); }
+  for(let i=0;i<N;i++) if(D[i]<LO) mask[i]=1;
+  const near=new Uint8Array(N); near.set(mask);
+  for(let pass=0;pass<2;pass++){ const prev=near.slice(); for(let i=0;i<N;i++){ if(prev[i]) continue; const X=i%w; if((X>0&&prev[i-1])||(X<w-1&&prev[i+1])||(i>=w&&prev[i-w])||(i<N-w&&prev[i+w])) near[i]=1; } }
+  let removed=0;
+  for(let i=0;i<N;i++){ const p=i*4;
+    if(mask[i]){ d[p+3]=0; removed++; continue; }
+    if(!near[i]) continue;
+    const a=Math.min(1,Math.max(0,(D[i]-LO)/(HI-LO))); if(a>=1) continue;
+    if(a<=0.02){ d[p+3]=0; continue; }
+    for(let k=0;k<3;k++) d[p+k]=Math.min(255,Math.max(0,(d[p+k]-bg[k]*(1-a))/a));
+    d[p+3]=Math.round(d[p+3]*a);
+  }
+  x.putImageData(id,0,0);
+  return { canvas: trim(c), fraction: removed/N };
+}
+/* quantas cores "de verdade" a arte tem (logos têm poucas, fotos têm muitas) */
+function palette(c){
+  const d=ctx2d(c).getImageData(0,0,c.width,c.height).data, m=new Map(); let tot=0, lum=0;
+  for(let p=0;p<d.length;p+=12){ if(d[p+3]<128) continue; tot++; lum+=(.299*d[p]+.587*d[p+1]+.114*d[p+2]); const k=(d[p]>>5)<<6|(d[p+1]>>5)<<3|(d[p+2]>>5); m.set(k,(m.get(k)||0)+1); }
+  const v=[...m.values()].sort((a,b)=>b-a); let acc=0,n=0; for(const x of v){ acc+=x; n++; if(acc>=tot*.93) break; }
+  return { n, dark: tot? lum/tot/255 < .33 : false };
+}
+function traceInWorker(id,opt){
+  return new Promise((res,rej)=>{
+    let w; try{ w=new Worker(URL.createObjectURL(new Blob([`importScripts('${TRACER_URL}');onmessage=e=>{try{postMessage({svg:ImageTracer.imagedataToSVG(e.data.id,e.data.opt)})}catch(err){postMessage({err:String(err)})}}`],{type:'text/javascript'}))); }catch(e){ return rej(e); }
+    const t=setTimeout(()=>{ w.terminate(); rej(new Error('timeout')); },25000);
+    w.onmessage=e=>{ clearTimeout(t); w.terminate(); e.data.svg?res(e.data.svg):rej(new Error(e.data.err)); };
+    w.onerror=e=>{ clearTimeout(t); w.terminate(); rej(e); };
+    w.postMessage({id,opt});
+  });
+}
+/* vetorização (imagetracerjs, domínio público) → SVG nítido em qualquer tamanho */
+async function vectorize(c,n){
+  const k=Math.min(1,760/Math.max(c.width,c.height)), sc=document.createElement('canvas');
+  sc.width=Math.max(2,Math.round(c.width*k)); sc.height=Math.max(2,Math.round(c.height*k));
+  const x=ctx2d(sc); x.imageSmoothingQuality='high'; x.drawImage(c,0,0,sc.width,sc.height);
+  const id=x.getImageData(0,0,sc.width,sc.height), d=id.data;
+  for(let p=0;p<d.length;p+=4){ if(d[p+3]<110){ d[p]=d[p+1]=d[p+2]=0; d[p+3]=0; } else d[p+3]=255; }
+  const opt={ numberofcolors:Math.max(2,Math.min(16,n+1)), colorsampling:2, colorquantcycles:3, mincolorratio:0, ltres:.5, qtres:.5, pathomit:6,
+    rightangleenhance:true, blurradius:0, strokewidth:1, linefilter:true, roundcoords:2, viewbox:true, scale:1 };
+  let svg;
+  try{ svg=await traceInWorker(id,opt); }
+  catch(e){ const T=await loadTracer(); await nextFrame(); svg=T.imagedataToSVG(id,opt); }
+  svg=svg.replace(/<path[^>]*opacity="0"[^>]*\/>/g,'');
+  const W=2048, H=Math.max(1,Math.round(2048*sc.height/sc.width));
+  svg=svg.replace('<svg ',`<svg width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" `);
+  return svg;
+}
+const svgImage=txt=>loadImage(URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'})));
+function whiteRaster(src){
+  const w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d'); x.drawImage(src,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#ffffff'; x.fillRect(0,0,w,h); return c;
+}
+function currentArt(){
+  const base = proc.bg ? (proc.vector || proc.removed || proc.original) : proc.original;
+  if(!proc.white || !proc.bg) return base;
+  if(base===proc.vector && proc.vectorWhite) return proc.vectorWhite;
+  const key = base===proc.removed ? 'r' : 'o';
+  return proc.cache[key] || (proc.cache[key]=whiteRaster(base));
+}
+function thumbOf(img){
+  const c=document.createElement('canvas'), w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, k=104/Math.max(w,h);
+  c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/png');
+}
+function applyArt(){
+  const img=currentArt(); if(!img) return;
+  state.collection=null; setArtImage(img,proc.name,false);
+  const th=$('#fileThumb'); th.classList.toggle('alpha', proc.bg && (proc.removed||proc.vector||proc.hadAlpha));
+  th.style.setProperty('--img',`url("${thumbOf(img)}")`); th.style.backgroundImage=''; if(!th.classList.contains('alpha')) th.style.backgroundImage=`url("${thumbOf(img)}")`;
+  updateAiUi();
+}
+function aiMsg(html,busy){ $('#aiMsg').innerHTML=(busy?'<span class="ai-spin"></span>':'')+`<span>${html}</span>`; }
+function updateAiUi(){
+  const bgBtn=$('#aiBg'), wBtn=$('#aiWhite');
+  const canToggle = !proc.svgSrc && !proc.hadAlpha;
+  bgBtn.disabled = !canToggle || proc.busy; bgBtn.setAttribute('aria-pressed', proc.bg && (proc.removed||proc.hadAlpha||proc.svgSrc) ? 'true':'false');
+  bgBtn.querySelector('span').textContent = proc.svgSrc ? 'Já é vetorial' : proc.hadAlpha ? 'Já era transparente' : (proc.bg && proc.removed ? 'Fundo removido · ver original' : 'Remover fundo');
+  wBtn.disabled = proc.busy || !proc.bg || (!proc.removed && !proc.hadAlpha && !proc.svgSrc);
+  wBtn.setAttribute('aria-pressed', proc.white?'true':'false');
+  wBtn.querySelector('span:last-child').textContent = proc.white ? 'Cores originais' : 'Branco p/ tecido escuro';
+  const tip=$('#aiTip');
+  const showTip = proc.dark && !proc.white && state.product==='shirt' && state.shirtColor==='preto' && !wBtn.disabled;
+  tip.hidden=!showTip; if(showTip) tip.textContent='Dica: sua arte é escura e a camiseta é preta. Toque em "Branco p/ tecido escuro" para dar contraste.';
+  wBtn.classList.toggle('pulse', showTip);
+  if(proc.busy) return;
+  if(proc.svgSrc) aiMsg('✨ IA Sublima: arte vetorial recebida, nítida em qualquer tamanho');
+  else if(!proc.bg) aiMsg(proc.photo ? '✨ IA Sublima: parece uma foto, então mantivemos o fundo.<small>Quer testar sem o fundo? Toque em “Remover fundo”.</small>' : 'Mostrando o arquivo original, com fundo.');
+  else if(proc.didVector) aiMsg(proc.hadAlpha ? '✨ IA Sublima: arte transparente otimizada em alta definição (vetor SVG)' : '✨ IA Sublima: Fundo removido e arte otimizada em alta definição');
+  else if(proc.removed && !proc.hadAlpha) aiMsg('✨ IA Sublima: Fundo removido e arte otimizada'+(proc.vecFailed?'<small>A versão vetorial não carregou agora, mas a arte está em boa resolução.</small>':'<small>Imagens com muitas cores, como fotos, ficam em alta resolução sem vetorização.</small>'));
+  else aiMsg('✨ IA Sublima: arte transparente aplicada em boa resolução');
+}
+async function processRaster(img,token){
+  proc.busy=true; aiMsg('IA Sublima analisando sua arte…',true); updateAiUi(); await nextFrame();
+  const c=toCanvas(img), an=analyze(c); if(token!==proc.token) return;
+  proc.hadAlpha=an.hadAlpha; proc.bgColor=an.bg;
+  if(an.hadAlpha){ proc.removed=trim(c); }
+  else if(an.uniform>=.55){ aiMsg('Removendo o fundo…',true); await nextFrame(); const r=removeBg(c,an.bg); if(token!==proc.token) return;
+    if(r.fraction>.02){ proc.removed=r.canvas; proc.didRemove=true; } }
+  else { proc.photo=true; proc.bg=false; }
+  if(proc.removed) applyArt();
+  const pal = proc.removed ? palette(proc.removed) : palette(c); proc.dark=pal.dark;
+  if(proc.removed && pal.n<=14){
+    aiMsg('Vetorizando em alta definição…',true);
+    try{ const svg=await vectorize(proc.removed,pal.n); if(token!==proc.token) return;
+      proc.vector=await svgImage(svg);
+      proc.vectorWhite=await svgImage(svg.replace(/rgb\(\d+,\d+,\d+\)/g,'rgb(255,255,255)'));
+      proc.didVector=true;
+    }catch(e){ proc.vecFailed=true; }
+    if(token!==proc.token) return;
+  }
+  proc.busy=false; applyArt();
+}
+async function forceRemove(){
+  if(proc.removed){ proc.bg=true; applyArt(); return; }
+  const token=proc.token; proc.busy=true; proc.bg=true; aiMsg('Removendo o fundo…',true); updateAiUi(); await nextFrame();
+  const c=toCanvas(proc.original); const r=removeBg(c, proc.bgColor||analyze(c).bg); if(token!==proc.token) return;
+  proc.removed=r.canvas; proc.didRemove=true; proc.photo=false;
+  const pal=palette(proc.removed); proc.dark=pal.dark;
+  if(pal.n<=14){ aiMsg('Vetorizando em alta definição…',true); try{ const svg=await vectorize(proc.removed,pal.n); if(token!==proc.token) return; proc.vector=await svgImage(svg); proc.vectorWhite=await svgImage(svg.replace(/rgb\(\d+,\d+,\d+\)/g,'rgb(255,255,255)')); proc.didVector=true; }catch(e){ proc.vecFailed=true; } }
+  proc.busy=false; applyArt();
+}
+$('#aiBg').addEventListener('click',()=>{ if(proc.bg && proc.removed){ proc.bg=false; applyArt(); } else forceRemove(); });
+$('#aiWhite').addEventListener('click',()=>{ proc.white=!proc.white; applyArt(); toast(proc.white?'Arte em branco para tecido escuro ✨':'Cores originais de volta'); });
+document.querySelectorAll('#shirtColors .sw, [data-product]').forEach(b=>b.addEventListener('click',()=>{ if(proc.name) setTimeout(updateAiUi,0); }));
+S.artTreatment=()=>{
+  if(!proc.name) return null;
+  if(proc.svgSrc) return 'arquivo vetorial (SVG) enviado';
+  const t=[];
+  if(proc.bg && proc.didRemove) t.push('fundo removido automaticamente');
+  if(!proc.bg) t.push('mantida com o fundo original');
+  if(proc.bg && proc.didVector) t.push('vetorizada em SVG de alta definição');
+  if(proc.bg && proc.white) t.push('adaptada em branco para tecido escuro');
+  return t.length ? t.join(' + ') : 'arte original, sem tratamento';
+};
+function clearUpload(silent){
+  proc.token++; Object.assign(proc,{ name:null, original:null, removed:null, vector:null, vectorWhite:null, svgSrc:false, hadAlpha:false, photo:false, bg:true, white:false, didRemove:false, didVector:false, vecFailed:false, dark:false, busy:false, cache:{} });
+  $('#fileBox').classList.remove('show'); $('#aiBox').hidden=true; $('#fileInput').value='';
+  if(!silent){ state.collection=null; loadDefaultArt(); }
+}
 function handleFile(f){
   if(!f) return;
-  const okType=/image\/(png|jpeg|svg\+xml)/.test(f.type)||/\.(png|jpe?g|svg)$/i.test(f.name);
-  if(!okType){ toast('Formato não suportado. Use PNG, JPEG ou SVG.'); return; }
+  const okType=/image\/(png|jpeg|webp|svg\+xml)/.test(f.type)||/\.(png|jpe?g|webp|svg)$/i.test(f.name);
+  if(!okType){ toast('Formato não suportado. Use PNG, JPG, WEBP ou SVG.'); return; }
   if(f.size>MAX){ toast('Arquivo acima de 15 MB. Manda pelo WhatsApp que a gente ajuda.'); return; }
+  clearUpload(true); const token=proc.token; proc.name=f.name; proc.size=f.size;
   const isSvg=f.type==='image/svg+xml'||/\.svg$/i.test(f.name);
-  const done=(url)=>{
-    const img=new Image(); img.decoding='async';
-    img.onload=()=>{
-      state.collection=null; setArtImage(img,f.name,false);
-      $('#fileName').textContent=f.name; $('#fileInfo').textContent=`${(f.size/1024).toFixed(0)} KB · ${img.naturalWidth}×${img.naturalHeight}px · aplicada no 3D`;
-      $('#fileThumb').style.backgroundImage=`url("${url}")`; $('#fileBox').classList.add('show');
-      toast('Arte aplicada no 3D ✨');
-    };
-    img.onerror=()=>toast('Não consegui ler esse arquivo. Tenta outro?');
-    img.src=url;
+  const show=img=>{
+    $('#fileName').textContent=f.name; $('#fileInfo').textContent=`${(f.size/1024).toFixed(0)} KB · ${img.naturalWidth}×${img.naturalHeight}px · aplicada no 3D`;
+    $('#fileBox').classList.add('show'); $('#aiBox').hidden=false;
   };
   if(isSvg){
     f.text().then(txt=>{
       const doc=new DOMParser().parseFromString(txt,'image/svg+xml'); const svg=doc.documentElement;
       if(svg.nodeName.toLowerCase()!=='svg'){ toast('SVG inválido.'); return; }
       $$('script,foreignObject',doc).forEach(n=>n.remove());
+      [...doc.querySelectorAll('*')].forEach(el=>[...el.attributes].forEach(at=>{ if(/^on/i.test(at.name)) el.removeAttribute(at.name); }));
       if(!svg.getAttribute('width')||/%$/.test(svg.getAttribute('width'))){
         const vb=(svg.getAttribute('viewBox')||'0 0 1024 1024').split(/[\s,]+/).map(Number); const r=(vb[3]||1)/(vb[2]||1);
-        svg.setAttribute('width',1024); svg.setAttribute('height',Math.round(1024*r));
+        svg.setAttribute('width',2048); svg.setAttribute('height',Math.round(2048*r));
       }
-      done(URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'})));
-    });
-  } else done(URL.createObjectURL(f));
+      const out=new XMLSerializer().serializeToString(svg);
+      return Promise.all([svgImage(out), svgImage(out.replace(/(fill|stroke)\s*=\s*"(?!none)[^"]*"/gi,'$1="#ffffff"').replace(/(fill|stroke)\s*:\s*(?!none)[^;"]+/gi,'$1:#ffffff'))]);
+    }).then(r=>{ if(!r||token!==proc.token) return; const [img,white]=r;
+      proc.svgSrc=true; proc.original=img; proc.vector=img; proc.vectorWhite=white; proc.removed=null;
+      const c=toCanvas(img,400); proc.dark=palette(c).dark; show(img); applyArt(); toast('Arte vetorial aplicada no 3D ✨');
+    }).catch(()=>toast('Não consegui ler esse SVG. Tenta outro?'));
+  } else {
+    loadImage(URL.createObjectURL(f)).then(img=>{ if(token!==proc.token) return;
+      proc.original=img; show(img); setArtImage(img,f.name,false); state.collection=null;
+      $('#fileThumb').classList.remove('alpha'); $('#fileThumb').style.backgroundImage=`url("${thumbOf(img)}")`;
+      processRaster(img,token).then(()=>{ if(token===proc.token) toast('Arte pronta no 3D ✨'); });
+    }).catch(()=>toast('Não consegui ler esse arquivo. Tenta outro?'));
+  }
 }
 $('#fileInput').addEventListener('change',e=>handleFile(e.target.files[0]));
 const drop=$('#drop');

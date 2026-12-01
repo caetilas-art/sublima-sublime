@@ -28,3 +28,12 @@ Para trocar um vídeo, substitua o arquivo em `assets/video/` mantendo o nome (M
 
 - **Vercel:** importar o repositório do GitHub como projeto estático (sem build). Framework: *Other*.
 - **Hostinger:** subir `index.html` e a pasta `assets/` para `public_html/`, ou apontar o domínio da Hostinger para a Vercel (registro CNAME).
+
+## IA Sublima (etapa "4. Sua arte")
+
+Tudo roda no navegador do cliente, sem API paga e sem enviar o arquivo para servidor:
+
+- **Remoção de fundo:** detecta a cor dominante das bordas, remove o fundo liso (inclusive o miolo de letras como O e A), suaviza a borda e tira o halo branco. Fotos com fundo variado são mantidas como estão, com botão para tentar remover.
+- **Vetorização:** logos e ilustrações com poucas cores viram SVG usando a [imagetracerjs](https://github.com/jankovicsandras/imagetracerjs) 1.2.6 (domínio público), carregada do jsDelivr só quando alguém envia uma arte.
+- **Branco p/ tecido escuro:** pinta a arte de branco mantendo o vetor.
+- A mensagem do WhatsApp informa o tratamento aplicado.
