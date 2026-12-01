@@ -190,6 +190,9 @@ section.blk{padding:72px 0}
 .stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
 .mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 .mock.grab{cursor:grabbing}
+/* iOS: nenhum destaque, lupa, seleção ou menu nativo sobre o palco do giro */
+.stage-wrap,.stage,.mock,.turn,.turn canvas{-webkit-tap-highlight-color:rgba(0,0,0,0)!important;-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+.mock,.turn,.turn canvas{touch-action:none!important}
 .turn{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
 .turn canvas{grid-area:1/1;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;pointer-events:none}
 .stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
@@ -2176,7 +2179,7 @@ function prepView(view){
   const g=analyzeView(view, src, model), p=pano[view].getContext('2d');
   p.setTransform(1,0,0,1,0,0); p.clearRect(0,0,PU,SH);
   /* sem a franja translúcida da borda; linhas de mesma largura viram uma faixa só */
-  for(let y=0;y<SH;){ const l=g.L[y]+1, r=g.R[y]-1; let y2=y+1;
+  for(let y=0;y<SH;){ const l=g.L[y]+2.5, r=g.R[y]-2.5; let y2=y+1;
     while(y2<SH && y2-y<40 && Math.abs(g.L[y2]-g.L[y])<.3 && Math.abs(g.R[y2]-g.R[y])<.3) y2++;
     if(r-l>2) p.drawImage(src, l, y, Math.min(SW-l, r-l), y2-y, 0, y, PU, y2-y);
     y=y2; }
@@ -2269,6 +2272,20 @@ function drawCap(o, arm, ring, ct, sn, alpha){
   o.lineWidth=1.2; o.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.45)'; o.stroke(path);
   o.restore();
 }
+const BGC = mk(SW/2,SH/2); let bgKey=''; const BB={x0:0,x1:SW,y0:0,y1:SH};   /* área ocupada pela peça no quadro */
+function paintStageBg(c){
+  const b=bgGeo, key=b?[b.cx,b.cy,b.rx,b.ry].map(v=>v.toFixed(1)).join():'';
+  if(key!==bgKey){ bgKey=key; paintBg(BGC.getContext('2d'), .5); }   /* degradê do palco em cache: só refaz ao redimensionar */
+  c.drawImage(BGC,0,0,SW,SH);
+}
+function paintBg(c, z){
+  const b=bgGeo; c.save(); c.setTransform(z,0,0,z,0,0);
+  if(b && b.rx>0 && b.ry>0){ c.translate(b.cx,b.cy); c.scale(b.rx,b.ry);
+    const g=c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,'#FFFFFF'); g.addColorStop(.45,'#F6F0E8'); g.addColorStop(1,'#E7DCEB');
+    c.fillStyle=g; c.fillRect(-b.cx/b.rx, -b.cy/b.ry, SW/b.rx, SH/b.ry); }
+  else { c.fillStyle='#F6F0E8'; c.fillRect(0,0,SW,SH); }
+  c.restore();
+}
 function drawShirt(cvs, deg){
   const F=prep.front||prep.back, B=prep.back||prep.front; if(!F) return;
   try{ composeTurn(F, B, deg); }catch(err){ return; }        /* mantém o último quadro bom: nunca pisca em branco */
@@ -2276,8 +2293,13 @@ function drawShirt(cvs, deg){
   /* sombra calculada em 1/4 da resolução (mesmo visual, custo mínimo) */
   const sh=SHD.getContext('2d'); sh.clearRect(0,0,SHD.width,SHD.height);
   sh.save(); sh.shadowColor='rgba(30,15,41,.26)'; sh.shadowBlur=11; sh.shadowOffsetX=OFF; sh.shadowOffsetY=6.5; sh.drawImage(OUT,-OFF,0,SHD.width,SHD.height); sh.restore();
-  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1;
+  paintStageBg(c);
   c.drawImage(SHD,0,0,SW,SH);
+  /* fecha frestas sub-pixel entre tronco, costura lateral, ombro e mangas: o próprio tecido vizinho,
+     deslocado 1,5 px, fica POR BAIXO da peça e só aparece onde havia fresta */
+  const bx=Math.max(0,Math.floor(BB.x0-330)), by=Math.max(0,Math.floor(BB.y0-40)), bw=Math.min(SW,Math.ceil(BB.x1+330))-bx, bh=Math.min(SH,Math.ceil(BB.y1+40))-by;
+  if(bw>0 && bh>0) for(const [dx,dy] of [[1.5,0],[-1.5,0],[0,-1.5]]) c.drawImage(OUT,bx,by,bw,bh,bx+dx,by+dy,bw,bh);
   c.drawImage(OUT,0,0);
 }
 function composeTurn(F, B, deg){
@@ -2310,10 +2332,13 @@ function composeTurn(F, B, deg){
   const gF=F.g, gB=B.g;
   if(gF.yT==null){ let t=-1, b=-1; for(let y=0;y<SH;y++) if(gF.R[y]>gF.L[y]){ if(t<0) t=y; b=y; } gF.yT=t; gF.yB=b; }
   const yT=gF.yT, yH=Math.max(1,gF.yB-yT), asn=Math.abs(sn);
+  BB.x0=SW; BB.x1=0; BB.y0=yT; BB.y1=gF.yB;
   let y0=-1, c0=0, a0=0, cs=0, as=0, nr=0;
-  const flush = y => { if(y0>=0) o.drawImage(N2, 0, y0, PU, y-y0, cs/nr-as/nr, y0, 2*as/nr, y-y0); y0=-1; };
+  const flush = y => { if(y0>=0){ const L0=cs/nr-as/nr, W0=2*as/nr; o.drawImage(N2, 0, y0, PU, y-y0, L0, y0, W0, y-y0); if(L0<BB.x0) BB.x0=L0; if(L0+W0>BB.x1) BB.x1=L0+W0; } y0=-1; };
   for(let y=0;y<SH;y++){
     const hf=gF.R[y]>gF.L[y], hb=gB.R[y]>gB.L[y]; if(!hf&&!hb){ flush(y); continue; }
+    /* linha que só existe numa face (topo da gola/barra): só aparece enquanto essa face domina a vista */
+    if((hf&&!hb&&wb>.35) || (hb&&!hf&&wb<.65)){ flush(y); continue; }
     const cf=(gF.L[y]+gF.R[y])/2-CX, af=(gF.R[y]-gF.L[y])/2, cb=CX-(gB.L[y]+gB.R[y])/2, ab=(gB.R[y]-gB.L[y])/2;
     const xc = hf&&hb ? lerp(cf,cb,wb) : hf?cf:cb, a0r = hf&&hb ? lerp(af,ab,wb) : hf?af:ab;
     /* perfil anatômico: peito à frente, escápulas atrás, cintura levemente marcada */
@@ -2326,6 +2351,7 @@ function composeTurn(F, B, deg){
   }
   flush(SH);
   for(const a of arms) if(a.z>=0) drawArm(o,a,ct,sn);
+
 }
 
 /* =========================================================
@@ -2335,6 +2361,8 @@ const stage = document.getElementById('stage');
 const mock = document.createElement('div'); mock.className='mock';
 const turn = document.createElement('div'); turn.className='turn';
 const cv = { shirt:mk(SW,SH), mug:mk(MW,MH) };
+cv.shirt.getContext('2d', { alpha:false });   /* opaco: mesmo se o Safari repintar a camada durante o toque, não há transparência para piscar */
+let bgGeo = null;
 Object.values(cv).forEach(c=>{ c.setAttribute('draggable','false'); c.setAttribute('aria-hidden','true'); turn.append(c); });
 ['touchstart','touchmove'].forEach(t=>mock.addEventListener(t, e=>{ if(e.cancelable) e.preventDefault(); }, { passive:false }));
 ['dragstart','selectstart','contextmenu'].forEach(t=>mock.addEventListener(t, e=>e.preventDefault()));
@@ -2347,6 +2375,10 @@ function fit(){
   const r = mock.getBoundingClientRect(); if(!r.width) return;
   const set=(c,w,h)=>{ const k=Math.min(r.width/w, r.height/h); c.style.width=(w*k)+'px'; c.style.height=(h*k)+'px'; };
   set(cv.shirt,SW,SH); set(cv.mug,MW,MH);
+  /* geometria do degradê do palco (120% 90% at 50% 30%) em coordenadas do canvas */
+  const sr=stage.getBoundingClientRect(), k=Math.min(r.width/SW, r.height/SH), cl=r.left+(r.width-SW*k)/2, ctp=r.top+(r.height-SH*k)/2;
+  bgGeo={ cx:(sr.left+sr.width*.5-cl)/k, cy:(sr.top+sr.height*.3-ctp)/k, rx:sr.width*1.2/k, ry:sr.height*.9/k };
+  kick();
 }
 new ResizeObserver(fit).observe(stage);
 
