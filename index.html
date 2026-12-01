@@ -342,11 +342,58 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .final h2{color:#fff;font-size:clamp(38px,9vw,68px);font-weight:800}
 .final p{color:#FFE9DF;font-size:17px;margin:14px 0 26px;max-width:520px}
 .final .btn{--bg:var(--roxo)}
-footer{padding:48px 0 110px;color:var(--muted);font-size:14px}
-.foot{display:grid;gap:22px}
-.foot a{text-decoration:none}
-.foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
-.foot nav a{font-weight:600;color:var(--tinta)}
+.site-foot{position:relative;margin-top:40px;background:var(--roxo);color:#CDBEDB;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:64px 0 calc(96px + env(safe-area-inset-bottom));overflow:hidden;isolation:isolate;font-size:14.5px}
+.site-foot::before{content:"";position:absolute;right:-160px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.22),transparent);z-index:-1}
+.site-foot::after{content:"";position:absolute;left:-140px;bottom:-200px;width:480px;height:480px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,231,183,.14),transparent);z-index:-1}
+.site-foot a{color:inherit;text-decoration:none}
+.fgrid{display:grid;gap:40px}
+.fcol h4{font:800 13px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#6EE7B7;margin-bottom:18px}
+.flogo{color:#fff!important}
+.flogo svg{color:var(--coral)}
+.fmotto{font:800 clamp(30px,6vw,40px)/1.02 var(--f-title);letter-spacing:-.03em;color:#fff;margin:22px 0 12px}
+.fmotto em{font-style:italic;color:var(--coral)}
+.fdesc{max-width:360px;line-height:1.65}
+.fsocial{display:flex;gap:10px;margin-top:22px}
+.fsoc{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;transition:transform .3s var(--ease),background .3s,border-color .3s}
+.fsoc:hover{transform:translateY(-3px);background:var(--coral);border-color:var(--coral)}
+.fsoc svg{width:21px;height:21px}
+.fsoc[hidden]{display:none}
+.flinks{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.flinks a{display:flex;align-items:center;gap:12px;padding:9px 10px;margin:0 -10px;border-radius:12px;font:600 15px/1.25 var(--f-ui);color:#EFE7F6;transition:background .25s,color .25s,transform .25s var(--ease)}
+.flinks a>span{display:grid;gap:3px}
+.flinks a small{font:500 12px/1 var(--f-ui);color:#9F8DB2}
+.flinks a svg{width:18px;height:18px;flex:none;color:#6EE7B7;transition:transform .3s var(--ease),color .3s}
+.flinks a:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(4px)}
+.flinks a:hover svg{color:var(--coral);transform:scale(1.12)}
+.fwpp{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(31,175,85,.12);border:1px solid rgba(31,175,85,.35);color:#fff!important;font:800 19px/1.1 var(--f-title);transition:transform .3s var(--ease),background .3s}
+.fwpp:hover{transform:translateY(-2px);background:rgba(31,175,85,.2)}
+.fwpp small{display:block;font:600 11px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:#86EFAC;margin-bottom:4px}
+.fwpp-ico{width:42px;height:42px;border-radius:12px;background:#1FAF55;display:grid;place-items:center;flex:none}
+.fwpp-ico svg{width:22px;height:22px;color:#fff}
+.finfo{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}
+.finfo li{display:grid;gap:3px;padding-left:14px;border-left:2px solid rgba(255,90,31,.55);line-height:1.5}
+.finfo b{font:700 13px/1.2 var(--f-title);color:#fff}
+.fcta{position:relative;border-radius:var(--r-lg);padding:24px 20px 20px;background:linear-gradient(155deg,#2C1740 0%,#3A1F55 60%,#4A2A66 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 50px -24px rgba(0,0,0,.6);display:grid;gap:10px}
+.fcta-tag{justify-self:start;padding:6px 10px;border-radius:999px;background:rgba(110,231,183,.14);color:#6EE7B7;font:700 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase}
+.fcta h4{font:800 24px/1.1 var(--f-title);letter-spacing:-.02em;text-transform:none;color:#fff;margin:4px 0 0}
+.fcta p{font-size:14px;line-height:1.55;margin-bottom:6px}
+.fcta .btn{min-height:48px;font-size:14px}
+.fcta-wpp{--bg:transparent;--fg:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.fcta-wpp:hover{--bg:rgba(31,175,85,.18)}
+.fbar{display:grid;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#A897BA}
+.fseals{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.fseals li{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font:600 12px/1.2 var(--f-ui);color:#D9CCE6}
+.fseals svg{width:14px;height:14px;color:#6EE7B7;flex:none}
+.ftop{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff!important;font:700 13px/1 var(--f-title);transition:background .3s,transform .3s var(--ease)}
+.ftop span{transition:transform .3s var(--ease)}
+.ftop:hover{background:var(--coral);border-color:var(--coral)}
+.ftop:hover span{transform:translateY(-3px)}
+@media (min-width:640px){ .fgrid{grid-template-columns:1fr 1fr} }
+@media (min-width:1024px){
+  .fgrid{grid-template-columns:1.25fr .9fr 1.05fr 1.1fr;gap:44px}
+  .fbar{grid-template-columns:auto 1fr auto;align-items:center}
+  .fseals{justify-content:center}
+}
 
 /* ---------- WhatsApp flutuante ---------- */
 .wpp-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:#1FAF55;display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(31,175,85,.7);transition:transform .4s var(--ease),opacity .3s}
@@ -454,7 +501,6 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   .studio-grid{grid-template-columns:1.15fr .85fr;gap:24px}
   .stage{height:calc(100vh - var(--header-h) - 40px);max-height:760px;min-height:520px}
   .final{margin:0 16px;padding:80px 0}
-  .foot{grid-template-columns:1.2fr 1fr 1fr;align-items:start}
   .cl-dialog{width:min(1040px,calc(100% - 48px))}
   .cl-grid{display:grid;grid-template-columns:1fr 1fr;min-height:0}
   .cl-grid .cl-video{aspect-ratio:auto;max-height:none;height:100%}
@@ -750,14 +796,55 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <div>
-      <a class="logo" href="#topo"><svg style="color:#6E3BB8"><use href="#i-logo"/></svg><b>Sublima<br>Sublime</b></a>
-      <p style="margin-top:14px;max-width:320px"><b style="color:var(--tinta);letter-spacing:.06em">SUA IDEIA GANHA VIDA.</b><br>Camisetas, canecas e presentes personalizados com a sua estampa.</p>
+<footer class="site-foot" id="rodape">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fcol fbrand">
+        <a class="logo flogo" href="#topo" aria-label="Sublima Sublime · voltar ao início"><svg><use href="#i-logo"/></svg><b>Sublima<br>Sublime</b></a>
+        <p class="fmotto">Sua ideia <em>ganha vida.</em></p>
+        <p class="fdesc">Camisetas, canecas e presentes personalizados com alma e capricho. Cada peça é conferida com você antes de ir pra produção, pra chegar do jeitinho que você imaginou.</p>
+        <div class="fsocial">
+          <a class="fsoc" id="footInsta" href="#" target="_blank" rel="noopener" aria-label="Instagram da Sublima Sublime" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a>
+          <a class="fsoc" href="https://wa.me/5516992593858" data-wpp="geral" aria-label="WhatsApp da Sublima Sublime"><svg><use href="#i-wpp"/></svg></a>
+        </div>
+      </div>
+      <nav class="fcol" aria-label="Navegação do rodapé">
+        <h4>Navegação</h4>
+        <ul class="flinks">
+          <li><a href="#camisetas"><svg><use href="#i-shirt"/></svg><span>Feito para Vestir <small>Camisetas</small></span></a></li>
+          <li><a href="#canecas"><svg><use href="#i-mug"/></svg><span>Feito para Sentir <small>Canecas</small></span></a></li>
+          <li><a href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg>Estúdio 3D interativo</a></li>
+          <li><a href="#colecoes"><svg><use href="#i-spark"/></svg>Coleções exclusivas</a></li>
+          <li><a href="#como-funciona"><svg><use href="#i-check"/></svg>Como funciona</a></li>
+        </ul>
+      </nav>
+      <div class="fcol">
+        <h4>Atendimento & pedidos</h4>
+        <a class="fwpp" href="https://wa.me/5516992593858" data-wpp="geral"><span class="fwpp-ico"><svg><use href="#i-wpp"/></svg></span><span><small>WhatsApp</small>(16) 99259-3858</span></a>
+        <ul class="finfo">
+          <li><b>Horário</b><span id="footHours">Segunda a sábado, em horário comercial</span></li>
+          <li><b>Entrega</b><span>Retirada ou envio: a gente combina com você pelo WhatsApp</span></li>
+          <li><b>Empresas e eventos</b><span>Uniformes, brindes e kits com desconto progressivo a partir de 5 unidades</span></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <div class="fcta">
+          <span class="fcta-tag">Último passo</span>
+          <h4>Pronto para criar o seu?</h4>
+          <p>Monte no estúdio em poucos cliques e veja como fica antes de pedir.</p>
+          <a class="btn btn-coral btn-block" href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg>Abrir o Estúdio 3D</a>
+          <a class="btn btn-block fcta-wpp" href="https://wa.me/5516992593858" data-wpp="geral"><svg><use href="#i-wpp"/></svg>Falar no WhatsApp</a>
+        </div>
+      </div>
     </div>
-    <nav aria-label="Rodapé"><a href="#camisetas">Camisetas</a><a href="#canecas">Canecas</a><a href="#estudio">Estúdio 3D</a><a href="#colecoes">Coleções</a><a href="#como-funciona">Como funciona</a></nav>
-    <div><a href="#" data-wpp="geral" style="font-weight:700;color:var(--tinta)">WhatsApp: (16) 99259-3858</a><p style="margin-top:8px">© <span id="ano"></span> Sublima Sublime. Mockups ilustrativos.</p></div>
+    <div class="fbar">
+      <p>© <span id="ano">2026</span> Sublima Sublime — Todos os direitos reservados.</p>
+      <ul class="fseals">
+        <li><svg><use href="#i-check"/></svg>Pedido seguro: você aprova a arte antes da produção</li>
+        <li><svg><use href="#i-wpp"/></svg>Atendimento humano</li>
+      </ul>
+      <a class="ftop" href="#topo">De volta ao topo <span aria-hidden="true">↑</span></a>
+    </div>
   </div>
 </footer>
 
@@ -838,6 +925,8 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 
 const CONFIG = {
   whatsapp: '5516992593858',
+  instagram: 'https://www.instagram.com/vivacannabisorg/',   /* deixe vazio para esconder o ícone */
+  horario: 'Segunda a sábado, em horário comercial',
   tiers: [ {min:1,off:0}, {min:5,off:.05}, {min:10,off:.10}, {min:20,off:.15}, {min:50,off:.20} ],
   extraBothSides: { shirt: 15, mug: 5 },
   shirtColors: {
@@ -1623,6 +1712,9 @@ if(finePointer && !reduceMotion){
   });
 }
 $('#ano').textContent=new Date().getFullYear();
+if(CONFIG.instagram){ const ig=$('#footInsta'); ig.href=CONFIG.instagram; ig.hidden=false; }
+if(CONFIG.horario) $('#footHours').textContent=CONFIG.horario;
+$$('a[href="#topo"]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); }));
 
 /* ---------- Início ---------- */
 setMug(0,0);
