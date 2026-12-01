@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sublima Sublime · Camisetas e canecas personalizadas com prévia 3D</title>
-<meta name="description" content="Camisetas e canecas personalizadas com a sua arte, frase ou marca. Simule em 3D, veja o preço na hora e feche o pedido direto no WhatsApp.">
+<title>Sublima Sublime · Sua ideia ganha vida</title>
+<meta name="description" content="Crie camisetas e canecas personalizadas em poucos cliques. Teste sua arte ao vivo, veja cada detalhe e peça direto pelo WhatsApp.">
 <meta name="theme-color" content="#1E0F29">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sublima Sublime · Sua ideia vira estampa">
-<meta property="og:description" content="Simule sua camiseta ou caneca em 3D e feche o pedido no WhatsApp.">
+<meta property="og:title" content="Sublima Sublime · Sua ideia ganha vida">
+<meta property="og:description" content="Transforme suas ideias em algo único: camisetas e canecas personalizadas com prévia ao vivo.">
 <meta property="og:image" content="assets/img/casal-florescer.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E0F29'/%3E%3Cg stroke='%23FF5A1F' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M32 12v40M12 32h40M18 18l28 28M46 18L18 46'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,15 +98,22 @@ header.site.scrolled{border-color:var(--linha);box-shadow:0 6px 24px -18px rgba(
 .hero::after{content:"";position:absolute;inset:auto auto -30% -20%;width:560px;height:560px;background:radial-gradient(closest-side,rgba(16,185,129,.22),transparent);z-index:-1}
 @keyframes blob{to{transform:translate(-80px,60px) scale(1.15)}}
 .hero-grid{display:grid;gap:36px;padding-top:40px;padding-bottom:48px}
-.hero h1{color:#fff;font-size:clamp(44px,11.5vw,92px);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:18px 0 18px}
-.hero h1 em{font-style:italic;color:var(--coral);font-weight:800;display:inline-block}
+.hero h1{color:#FFF6EC;font-size:clamp(40px,10.4vw,80px);font-weight:800;letter-spacing:-.04em;line-height:.98;margin:18px 0 18px}
+.hero h1 .l1{display:block}
+.hero h1 em{font-style:italic;color:#FF5A1F;font-weight:800;display:inline-block}
 .hero .lead{font-size:17.5px;max-width:520px;color:#D9CDE5}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero-ctas .btn{flex:1 1 220px}
 .hero-ctas .btn-ghost{color:#fff}
 .trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;padding:0;list-style:none}
-.trust li{display:flex;gap:10px;align-items:center;font:600 13.5px/1.25 var(--f-ui);color:#EADFF3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:12px;border-radius:16px}
-.trust svg{width:22px;height:22px;flex:none;color:var(--salvia)}
+.trust li{display:flex}
+.trust a{flex:1;display:flex;gap:10px;align-items:center;font:600 13.5px/1.25 var(--f-ui);color:#EADFF3;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:12px;border-radius:16px;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s,background .35s}
+.trust a:hover,.trust a:focus-visible{transform:translateY(-4px);background:rgba(255,255,255,.1);border-color:var(--coral);box-shadow:0 12px 28px -14px rgba(255,90,31,.75),0 0 0 1px rgba(255,90,31,.35);outline:none}
+.trust li:nth-child(even) a:hover,.trust li:nth-child(even) a:focus-visible{border-color:#6EE7B7;box-shadow:0 12px 28px -14px rgba(16,185,129,.7),0 0 0 1px rgba(110,231,183,.35)}
+.trust a:active{transform:translateY(-1px)}
+.trust svg{width:22px;height:22px;flex:none;color:var(--salvia);transition:transform .35s var(--ease),color .35s}
+.trust a:hover svg,.trust a:focus-visible svg{transform:scale(1.18)}
+@media (max-width:899px){#descontos{scroll-margin-top:calc(var(--header-h) + min(52vh,460px) + 12px)}}
 .hero-visual{position:relative;min-height:440px}
 .hv-main{position:absolute;inset:0 8% 0 4%;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);transform:rotate(-2deg);background:var(--roxo-2)}
 .hv-main img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.03);transition:transform 1.2s var(--ease)}
@@ -181,8 +188,8 @@ section.blk{padding:72px 0}
 .stage{position:relative;height:min(52vh,460px);min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#F6F0E8 45%,#E7DCEB 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);touch-action:pan-y}
 .mock{position:absolute;inset:60px 6px 58px;display:grid;place-items:center;perspective:1700px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .mock.grab{cursor:grabbing}
-.turn{display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
-.turn canvas{grid-area:1/1;display:none;backface-visibility:hidden}
+.turn{display:grid;place-items:center;will-change:transform}
+.turn canvas{grid-area:1/1;display:none;backface-visibility:visible;-webkit-backface-visibility:visible}
 .stage .hint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(30,15,41,.78);color:#fff;font:600 12.5px/1 var(--f-ui);display:flex;gap:8px;align-items:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .stage .hint.off{opacity:0}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--tinta);font:600 14px/1.4 var(--f-ui);padding:20px}
@@ -201,6 +208,9 @@ section.blk{padding:72px 0}
 .views button:hover{background:#fff}
 .views button.on{background:var(--roxo);color:#fff}
 .views button svg{width:15px;height:15px}
+.views button[data-view=spin]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.views button.holding{background:var(--coral);color:#fff;transform:scale(.96)}
+.views button.holding svg{animation:spin .9s linear infinite}
 
 .panel{background:#fff;color:var(--texto);border-radius:var(--r-lg);padding:6px;box-shadow:var(--sh-2)}
 .ctl{padding:18px 16px;border-bottom:1px solid var(--linha)}
@@ -438,8 +448,8 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 
 <div class="topbar" aria-hidden="true">
   <div class="track">
-    <span>Sua ideia merece sair do papel</span><span>Prévia 3D antes de pedir</span><span>Desconto progressivo a partir de 5 unidades</span><span>Feche tudo pelo WhatsApp</span>
-    <span>Sua ideia merece sair do papel</span><span>Prévia 3D antes de pedir</span><span>Desconto progressivo a partir de 5 unidades</span><span>Feche tudo pelo WhatsApp</span>
+    <span>Sua ideia ganha vida</span><span>Teste sua arte ao vivo</span><span>Desconto a partir de 5 unidades</span><span>Peça direto pelo WhatsApp</span>
+    <span>Sua ideia ganha vida</span><span>Teste sua arte ao vivo</span><span>Desconto a partir de 5 unidades</span><span>Peça direto pelo WhatsApp</span>
   </div>
 </div>
 
@@ -474,18 +484,18 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">Estúdio de personalização</span>
-      <h1>Venda ao<br><em>bater o olho.</em></h1>
-      <p class="lead">Camisetas e canecas com a sua arte, frase ou marca. Monte em 3D, veja o preço na hora e feche o pedido direto no WhatsApp, sem formulário.</p>
+      <span class="eyebrow">Sua ideia ganha vida</span>
+      <h1><span class="l1">Transforme suas ideias</span> <em>em algo único.</em></h1>
+      <p class="lead">Crie camisetas e canecas personalizadas em poucos cliques. Teste sua arte ao vivo no nosso estúdio, veja cada detalhe antes de fechar e peça direto pelo WhatsApp — simples assim.</p>
       <div class="hero-ctas">
         <a class="btn btn-coral magnetic" href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg> Simular em 3D Agora</a>
         <a class="btn btn-ghost" href="#camisetas">Ver produtos</a>
       </div>
       <ul class="trust">
-        <li><svg><use href="#i-cube"/></svg>Prévia 3D em 360°</li>
-        <li><svg><use href="#i-check"/></svg>Arte conferida antes da produção</li>
-        <li><svg><use href="#i-spark"/></svg>Desconto a partir de 5 un.</li>
-        <li><svg><use href="#i-wpp"/></svg>Pedido direto no WhatsApp</li>
+        <li><a href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg><span>Prévia 3D em 360°</span></a></li>
+        <li><a href="#como-funciona"><svg><use href="#i-check"/></svg><span>Arte conferida antes da produção</span></a></li>
+        <li><a href="#descontos"><svg><use href="#i-spark"/></svg><span>Desconto a partir de 5 un.</span></a></li>
+        <li><a href="https://wa.me/5516992593858" data-wpp="geral"><svg><use href="#i-wpp"/></svg><span>Pedido direto no WhatsApp</span></a></li>
       </ul>
     </div>
     <div class="hero-visual">
@@ -515,7 +525,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   <div class="wrap">
     <div class="sec-head rv">
       <div><span class="sec-num">01 / CAMISETAS</span><h2 style="margin-top:12px">Feito para <em>vestir.</em></h2></div>
-      <p>Modelagens pensadas pra caimento bonito e estampa que dura. Toque no card para ver material, caimento e preços.</p>
+      <p>Três modelagens confortáveis, com estampa que dura de verdade. Toque no card para conhecer o tecido, o caimento e os preços.</p>
     </div>
     <div class="grid-cards" id="gridShirts"></div>
   </div>
@@ -526,7 +536,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   <div class="wrap">
     <div class="sec-head salvia rv">
       <div><span class="sec-num">02 / CANECAS & PRESENTES</span><h2 style="margin-top:12px">Feito para <em>sentir.</em></h2></div>
-      <p>Cerâmica de 325 ml que vira presente, lembrança e ritual de café. Toque no card para ver detalhes e personalizar.</p>
+      <p>Canecas de cerâmica de 325 ml que viram presente, lembrança e companhia pro café. Toque no card para ver os detalhes e personalizar.</p>
     </div>
     <div class="grid-cards" id="gridMugs"></div>
   </div>
@@ -536,8 +546,8 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 <section class="studio" id="estudio">
   <div class="wrap">
     <div class="sec-head rv">
-      <div><span class="eyebrow">Estúdio de mockup · ao vivo</span><h2 style="margin-top:14px">Monte, gire e<br><em style="color:var(--coral)">peça na hora.</em></h2></div>
-      <p>Escolha o produto, envie sua arte e veja como fica em 360°. O valor atualiza sozinho e o pedido vai pronto pro WhatsApp.</p>
+      <div><span class="eyebrow">Estúdio ao vivo</span><h2 style="margin-top:14px">Crie, gire e<br><em style="color:var(--coral)">veja cada detalhe.</em></h2></div>
+      <p>É bem simples: escolha o produto, envie sua arte e ajuste do seu jeito. O valor aparece na hora e o pedido segue prontinho pro WhatsApp.</p>
     </div>
 
     <div class="studio-grid">
@@ -549,7 +559,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
               <button type="button" data-product="mug" aria-pressed="false"><svg><use href="#i-mug"/></svg>Caneca<span class="x3d"> 3D</span></button>
             </div>
           </div>
-          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar</div>
+          <div class="hint" id="hint"><svg width="16" height="16"><use href="#i-hand"/></svg>Arraste para girar · segure 360° para rodar</div>
           <div class="views" role="group" aria-label="Ângulo de visão">
             <button type="button" data-view="frente" class="on">Frente</button>
             <button type="button" data-view="verso">Verso</button>
@@ -603,7 +613,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
             <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
             <span class="ico"><svg><use href="#i-up"/></svg></span>
             <b>Enviar arte ou logo</b>
-            <small>PNG, JPEG ou SVG · até 15 MB · arraste aqui ou toque</small>
+            <small>PNG, JPEG ou SVG de até 15 MB. Toque aqui ou arraste o arquivo.</small>
           </label>
           <div class="file" id="fileBox">
             <span class="th" id="fileThumb"></span>
@@ -618,8 +628,8 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
           </div>
         </div>
         <!-- Quantidade -->
-        <div class="ctl">
-          <div class="ctl-h"><h3><span class="n">5</span>Quantidade</h3><span>desconto progressivo</span></div>
+        <div class="ctl" id="descontos">
+          <div class="ctl-h"><h3><span class="n">5</span>Quantidade</h3><span>quanto mais, menor o preço</span></div>
           <div class="qty">
             <div class="stepper">
               <button type="button" id="qMinus" aria-label="Diminuir">−</button>
@@ -639,7 +649,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
           <div class="sum-row disc"><span>Desconto</span><span id="sDisc">—</span></div>
           <div class="sum-total"><span>Total</span><b id="sTotal">R$ 0,00</b></div>
           <button type="button" class="btn btn-wpp btn-block magnetic" id="checkout"><svg><use href="#i-wpp"/></svg>Finalizar Pedido no WhatsApp</button>
-          <p class="sum-note">A gente confere a arte com você antes de produzir. Sem pagamento por aqui.</p>
+          <p class="sum-note">Antes de produzir, a gente confere sua arte com você. Nenhum pagamento é feito por aqui.</p>
         </div>
       </div>
     </div>
@@ -651,7 +661,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   <div class="wrap">
     <div class="sec-head rv">
       <div><span class="sec-num">03 / COLEÇÕES</span><h2 style="margin-top:12px">Cada estampa<br>tem uma <em>história.</em></h2></div>
-      <p>Toque numa coleção para ver o vídeo, entender o conceito e levar a estampa pro seu produto.</p>
+      <p>Toque numa coleção para assistir ao vídeo, conhecer a história por trás dela e levar a estampa pro seu produto.</p>
     </div>
     <div class="grid-cards" id="gridCollections"></div>
   </div>
@@ -661,21 +671,21 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
 <section class="blk" id="como-funciona" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head rv">
-      <div><span class="sec-num">04 / COMO FUNCIONA</span><h2 style="margin-top:12px">Três passos.<br><em>Zero formulário.</em></h2></div>
-      <p>Você monta, a gente confere a arte e produz. Toda a conversa acontece no WhatsApp.</p>
+      <div><span class="sec-num">04 / COMO FUNCIONA</span><h2 style="margin-top:12px">Simples assim:<br><em>três passos.</em></h2></div>
+      <p>Você cria, a gente confere a arte com você e produz. Toda a conversa acontece pelo WhatsApp, sem formulário.</p>
     </div>
     <div class="steps">
-      <div class="step rv"><i>1</i><div><h3>Monte no 3D</h3><p>Escolha camiseta ou caneca, cor, lado e envie sua arte. Gire, aproxime e ajuste até ficar do seu jeito.</p></div></div>
-      <div class="step rv"><i>2</i><div><h3>Envie pelo WhatsApp</h3><p>O pedido vai prontinho com produto, cor, quantidade e valor. É só anexar o arquivo da arte na conversa.</p></div></div>
-      <div class="step rv"><i>3</i><div><h3>A gente produz</h3><p>Conferimos a resolução e o posicionamento com você antes de imprimir, e combinamos entrega ou retirada.</p></div></div>
+      <div class="step rv"><i>1</i><div><h3>Crie no estúdio</h3><p>Escolha camiseta ou caneca, a cor e o lado da estampa. Envie sua arte e ajuste tamanho e posição até ficar do seu jeito.</p></div></div>
+      <div class="step rv"><i>2</i><div><h3>Peça pelo WhatsApp</h3><p>Seu pedido chega prontinho, com produto, cor, quantidade e valor. Depois é só anexar o arquivo da arte na conversa.</p></div></div>
+      <div class="step rv"><i>3</i><div><h3>A gente produz</h3><p>Antes de imprimir, conferimos com você a qualidade e a posição da arte. Depois é só combinar a entrega ou a retirada.</p></div></div>
     </div>
   </div>
 </section>
 
 <section class="final">
   <div class="wrap">
-    <h2>Sua ideia já tem<br>cara de estampa.</h2>
-    <p>Abre o estúdio, solta a arte e vê na hora. Se preferir, chama a gente e conta o que você imaginou.</p>
+    <h2>Sua ideia<br>ganha vida aqui.</h2>
+    <p>Abra o estúdio, envie sua arte e veja como fica em segundos. Prefere conversar? Chama a gente no WhatsApp e conta o que você imaginou.</p>
     <div class="hero-ctas" style="margin-top:0">
       <a class="btn magnetic" href="#estudio" data-go-studio><svg><use href="#i-cube"/></svg>Simular em 3D Agora</a>
       <a class="btn btn-ghost" href="#" data-wpp="geral" style="color:#fff"><svg><use href="#i-wpp"/></svg>Conversar no WhatsApp</a>
@@ -688,7 +698,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   <div class="wrap foot">
     <div>
       <a class="logo" href="#topo"><svg style="color:#6E3BB8"><use href="#i-logo"/></svg><b>Sublima<br>Sublime</b></a>
-      <p style="margin-top:14px;max-width:320px">Camisetas, canecas e presentes personalizados com a sua estampa.</p>
+      <p style="margin-top:14px;max-width:320px"><b style="color:var(--tinta);letter-spacing:.06em">SUA IDEIA GANHA VIDA.</b><br>Camisetas, canecas e presentes personalizados com a sua estampa.</p>
     </div>
     <nav aria-label="Rodapé"><a href="#camisetas">Camisetas</a><a href="#canecas">Canecas</a><a href="#estudio">Estúdio 3D</a><a href="#colecoes">Coleções</a><a href="#como-funciona">Como funciona</a></nav>
     <div><a href="#" data-wpp="geral" style="font-weight:700;color:var(--tinta)">WhatsApp: (16) 99259-3858</a><p style="margin-top:8px">© <span id="ano"></span> Sublima Sublime. Mockups ilustrativos.</p></div>
@@ -1097,7 +1107,17 @@ $$('[data-side]').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 function setActiveView(v){ $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v)); }
-$$('[data-view]').forEach(b=>b.addEventListener('click',()=>{ setActiveView(b.dataset.view); S.view(b.dataset.view); }));
+$$('[data-view]').forEach(b=>b.addEventListener('click',e=>{
+  if(b.dataset.view==='spin'){ if(e.detail===0){ setActiveView('spin'); S.view('spin'); } return; }
+  setActiveView(b.dataset.view); S.view(b.dataset.view);
+}));
+/* 360°: clicar e segurar gira sem parar; soltar desacelera e para no ângulo atual */
+(()=>{ const b=$('[data-view=spin]'); let on=false;
+  const start=e=>{ if(e.button>0) return; e.preventDefault(); on=true; try{ b.setPointerCapture(e.pointerId); }catch(_){} setActiveView('spin'); b.classList.add('holding'); window.dispatchEvent(new CustomEvent('sublima:hold',{detail:true})); };
+  const stop=()=>{ if(!on) return; on=false; b.classList.remove('holding'); window.dispatchEvent(new CustomEvent('sublima:hold',{detail:false})); };
+  b.addEventListener('pointerdown',start); ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,stop));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 
 /* Upload */
 const MAX=15*1024*1024;
@@ -1248,8 +1268,8 @@ function line(ctx, pts, color, w, dash){ ctx.save(); ctx.strokeStyle=color; ctx.
 const knit = mk(96,96);
 { const x=knit.getContext('2d'), id=x.createImageData(96,96);
   for(let j=0;j<96;j++) for(let i=0;i<96;i++){ const k=(j*96+i)*4;
-    const rib = 22*Math.sin(i*Math.PI/1.5) + 9*Math.sin((j+(i%3))*Math.PI/2.2);
-    const v = 128 + rib + (Math.random()-.5)*44;
+    const rib = 15*Math.sin(i*Math.PI/1.5) + 6*Math.sin((j+(i%3))*Math.PI/2.2);
+    const v = 128 + rib + (Math.random()-.5)*18;
     id.data[k]=id.data[k+1]=id.data[k+2]=Math.max(0,Math.min(255,v)); id.data[k+3]=255; }
   x.putImageData(id,0,0); }
 const patCache = new WeakMap();
@@ -1265,9 +1285,9 @@ const FITS = {
   babylook:  { nw:100, nd:84, sw:238, sy:190, sl:140, a:36, so:120, hw:230, ua:372, waist:198, wy:585, hem:240, hy:858 }
 };
 const COLORS = {
-  preto:  { hex:'#222126', sh:.55, hl:.85, tex:.55, tag:'#2b2a30' },
-  branco: { hex:'#f5f4f0', sh:1.0, hl:.30, tex:.35, tag:'#ffffff' },
-  cinza:  { hex:'#c3c5c8', sh:.92, hl:.65, tex:.40, tag:'#d9dadc' }
+  preto:  { hex:'#222126', sh:.55, hl:.85, tex:.42, tag:'#2b2a30' },
+  branco: { hex:'#f8f8f6', sh:.46, hl:.55, tex:.12, tag:'#ffffff' },
+  cinza:  { hex:'#c6c8cb', sh:.66, hl:.6, tex:.2, tag:'#d9dadc' }
 };
 
 function geom(f){
@@ -1315,13 +1335,13 @@ function buildShirt(model, view){
 
   /* ---- SOMBRAS (multiply) ---- */
   a.save(); a.clip(outline);
-  soft(a, outline, { w:64, blur:48, color:'rgba(0,0,0,.44)' });
+  soft(a, outline, { w:56, blur:48, color:'rgba(0,0,0,.34)' });
   let gr=a.createLinearGradient(CX-60,0,CX+f.hw+70,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.16)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
   gr=a.createLinearGradient(0,f.hy-340,0,f.hy+12); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.13)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
   for(const s of [-1,1]){ const F=sideFolds(s);
     soft(a, toPath(F.drape), { w:24, blur:32, color:'rgba(0,0,0,.27)' });
     soft(a, toPath(F.drape2), { w:14, blur:20, color:'rgba(0,0,0,.18)' });
-    soft(a, toPath(F.crease), { w:18, blur:22, color:'rgba(0,0,0,.24)' });
+    soft(a, toPath(F.crease), { w:18, blur:26, color:'rgba(0,0,0,.16)' });
     soft(a, toPath(F.sleeveHem), { w:8, blur:8, color:'rgba(0,0,0,.22)' });
     soft(a, toPath(F.armhole), { w:3, blur:4, color:'rgba(0,0,0,.35)' });
     soft(a, toPath(offset(F.shoulder, s<0?3:-3)), { w:3, blur:4, color:'rgba(0,0,0,.28)' });
@@ -1384,34 +1404,36 @@ function buildSide(model){
   const f=FITS[model]||FITS.classica, base=FITS.classica, sx=f.hw/base.hw, sy=(f.hy-NT)/(base.hy-NT), drop=(f.sy-base.sy)*.8, sl=sy*(.6+.4*f.sl/base.sl);
   const mapB=p=>[CX+(p[0]-CX)*sx, NT+(p[1]-NT)*sy];
   const mapS=p=>[CX+(p[0]-CX)*sx, NT+drop+(p[1]-NT)*sl];
-  const body = cr([[430,186],[470,168],[530,152],[576,150],[602,164],[632,205],[648,275],[650,380],[641,540],[634,700],[638,860],[636,896],[624,908],[500,913],[372,908],[360,896],[358,860],[366,700],[368,600],[356,470],[346,370],[352,290],[372,232],[400,200]].map(mapB), true, 8);
-  const slv = cr([[455,216],[505,202],[560,208],[598,236],[626,292],[650,352],[672,416],[666,428],[505,416],[345,384],[336,374],[350,318],[384,262],[420,230]].map(mapS), true, 8);
-  const opening = cr([[340,380],[505,410],[668,424]].map(mapS), false, 10);
-  const sleeve=toPath(slv,true), outline=toPath(body,true); outline.addPath(sleeve);
+  const body = cr([[420,197],[396,214],[372,250],[356,320],[350,400],[356,520],[366,640],[362,780],[360,896],[372,908],[500,913],[624,908],[636,896],[636,760],[640,600],[646,440],[650,320],[644,240],[628,190],[606,160],[590,150],[540,160],[480,178],[440,191]].map(mapB), true, 8);
+  const slv = cr([[446,226],[512,206],[582,222],[603,262],[614,320],[624,386],[620,398],[520,406],[420,404],[411,393],[413,330],[424,268]].map(mapS), true, 8);
+  const opening = cr([[418,402],[520,410],[621,396]].map(mapS), false, 10);
+  const sleeve=toPath(slv,true), outline=toPath(body,true); outline.addPath(toPath(slv.slice().reverse(),true));
   const sh=mk(SW,SH), hl=mk(SW,SH), det=mk(SW,SH), dropC=mk(SW,SH);
   const a=sh.getContext('2d'), h=hl.getContext('2d'), d=det.getContext('2d');
   soft(dropC.getContext('2d'), outline, { fill:true, blur:46, color:'rgba(30,15,41,.30)', dy:26 });
   a.save(); a.clip(outline);
-  soft(a, outline, { w:60, blur:50, color:'rgba(0,0,0,.42)' });
+  soft(a, outline, { w:56, blur:50, color:'rgba(0,0,0,.3)' });
   let gr=a.createLinearGradient(CX-130*sx,0,CX+130*sx,0); gr.addColorStop(0,'rgba(0,0,0,.05)'); gr.addColorStop(.45,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.22)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH);
-  const bot=mapS([505,416])[1];
-  soft(a, toPath(cr([[CX-80*sx,bot+8],[CX,bot+16],[CX+90*sx,bot+8]])), { w:34, blur:30, color:'rgba(0,0,0,.35)' });
+  const bot=mapS([520,407])[1];
+  soft(a, toPath(cr([[CX-80*sx,bot+8],[CX,bot+16],[CX+90*sx,bot+8]])), { w:30, blur:34, color:'rgba(0,0,0,.16)' });
   for(const xx of [-60,48]) soft(a, toPath(cr([[CX+xx*sx,bot+60],[CX+(xx+6)*sx,bot+220],[CX+(xx-4)*sx,mapB([0,880])[1]]])), { w:18, blur:28, color:'rgba(0,0,0,.14)' });
-  a.fillStyle='rgba(0,0,0,.55)'; a.fill(toPath([...opening, ...opening.slice().reverse().map((q,i,arr)=>[q[0], q[1]+10*Math.sin(Math.PI*i/(arr.length-1))])], true));
-  soft(a, sleeve, { w:16, blur:22, color:'rgba(0,0,0,.4)', dy:6 });
-  a.save(); a.clip(sleeve); soft(a, sleeve, { w:26, blur:30, color:'rgba(0,0,0,.26)' });
-  gr=a.createLinearGradient(0,bot-60,0,bot+4); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.25)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH); a.restore();
+  { const nk = cr([[423,195],[505,169],[588,151]].map(mapB), false, 8); a.fillStyle='rgba(0,0,0,.5)'; a.fill(toPath([...nk, ...nk.slice().reverse().map((q,i,arr)=>[q[0], q[1]-9*Math.sin(Math.PI*i/(arr.length-1))])], true)); }
+  a.fillStyle='rgba(0,0,0,.28)'; a.fill(toPath([...opening, ...opening.slice().reverse().map((q,i,arr)=>[q[0], q[1]+10*Math.sin(Math.PI*i/(arr.length-1))])], true));
+  soft(a, sleeve, { w:12, blur:22, color:'rgba(0,0,0,.18)', dy:6 });
+  a.save(); a.clip(sleeve); soft(a, sleeve, { w:22, blur:30, color:'rgba(0,0,0,.13)' });
+  gr=a.createLinearGradient(0,bot-60,0,bot+4); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.1)'); a.fillStyle=gr; a.fillRect(0,0,SW,SH); a.restore();
   a.restore();
   h.save(); h.clip(outline);
   gr=h.createRadialGradient(CX-40*sx,NT+200,20,CX-40*sx,NT+200,520); gr.addColorStop(0,'rgba(255,255,255,.26)'); gr.addColorStop(1,'rgba(255,255,255,0)'); h.fillStyle=gr; h.fillRect(0,0,SW,SH);
   soft(h, toPath(cr([[CX-45*sx,bot+50],[CX-40*sx,bot+250],[CX-48*sx,mapB([0,870])[1]]])), { w:40, blur:50, color:'rgba(255,255,255,.14)' });
   h.save(); h.clip(sleeve); soft(h, toPath(cr([[CX-30*sx,NT+drop+40],[CX-50*sx,NT+drop+150],[CX-60*sx,bot-30]])), { w:36, blur:34, color:'rgba(255,255,255,.24)' }); h.restore();
   h.restore();
-  line(d, opening, 'rgba(0,0,0,.35)', 2.2); line(d, opening.map(p=>[p[0],p[1]-10]), 'rgba(255,255,255,.2)', 1.2, [5,4]);
+  line(d, opening, 'rgba(0,0,0,.22)', 1.8); line(d, opening.map(p=>[p[0],p[1]-10]), 'rgba(255,255,255,.2)', 1.2, [5,4]);
   line(d, [[mapB([506,0])[0],bot+4], mapB([502,902])], 'rgba(0,0,0,.25)', 1.4);
   const hemS = cr([[398,904],[500,908],[604,904]].map(mapB), false, 10);
   line(d, hemS.map(p=>[p[0],p[1]-16]), 'rgba(255,255,255,.2)', 1.3, [6,4]); line(d, hemS.map(p=>[p[0],p[1]-22]), 'rgba(0,0,0,.24)', 1, [6,4]);
-  const col = cr([[430,188],[500,163],[578,151]].map(mapB), false, 8);
+  const col = cr([[421,197],[505,170],[590,150]].map(mapB), false, 8);
+  line(d, [mapB([505,172]), mapS([512,206])], 'rgba(0,0,0,.22)', 1.4);
   line(d, col, 'rgba(255,255,255,.35)', 3); line(d, col.map(p=>[p[0],p[1]+16]), 'rgba(0,0,0,.3)', 1.4); line(d, col.map(p=>[p[0],p[1]+21]), 'rgba(255,255,255,.18)', 1.2, [5,4]);
   line(d, slv.slice(0, Math.round(slv.length*.42)), 'rgba(0,0,0,.18)', 1.3);
   return { outline, panel:outline, sh, hl, det, drop:dropC, print:null };
@@ -1548,7 +1570,7 @@ function render(){
     if(dirty[view]){ composeShirt(view, cv[view]); dirty[view]=false; }
     if(view!==curView || k===3 || k===1){ ['front','side','back','mug'].forEach(n=>cv[n].style.display = n===view ? 'block' : 'none'); curView=view; }
     cv.side.style.transform = k===3 ? 'scaleX(-1)' : '';
-    turn.style.transform = `rotateY(${(o*1.55).toFixed(2)}deg)`;
+    turn.style.transform = `rotateY(${(o*1.1).toFixed(2)}deg)`;
   } else {
     if(curView!=='mug'){ ['front','side','back'].forEach(n=>cv[n].style.display='none'); cv.mug.style.display='block'; curView='mug'; }
     turn.style.transform = '';
@@ -1557,12 +1579,17 @@ function render(){
   }
 }
 const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+let hold = false, vel = 0, lastT = 0;
+addEventListener('sublima:hold', e => { hold = !!e.detail; if(hold) anim = null; hint && hint.classList.add('off'); kick(); });
 function loop(now){
   raf = 0;
+  const dt = lastT ? Math.min(.05,(now-lastT)/1000) : 1/60; lastT = now;
+  vel += ((hold?1:0) - vel) * Math.min(1, dt*(hold?7:3.2));
+  if(Math.abs(vel) > .003){ if(st.product==='shirt') theta += vel*150*dt; else rot -= vel*2.7*dt; }
   if(anim){ const k = Math.min((now-anim.t0)/anim.dur,1), e = anim.linear ? k : ease(k), v = anim.from + (anim.to-anim.from)*e;
     if(anim.kind==='shirt') theta=v; else rot=v; if(k>=1) anim=null; }
   render();
-  if(anim) raf = requestAnimationFrame(loop);
+  if(anim || hold || Math.abs(vel) > .003) raf = requestAnimationFrame(loop); else { lastT = 0; vel = 0; }
 }
 const kick = () => { if(!raf) raf = requestAnimationFrame(loop); };
 function animate(kind, to, dur=700, linear=false){
