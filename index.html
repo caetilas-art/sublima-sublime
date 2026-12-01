@@ -1275,7 +1275,7 @@ function setProduct(type){
   state.product=type;
   $$('[data-product]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.product===type));
   $('#shirtColors').hidden=type!=='shirt'; $('#mugColors').hidden=type!=='mug';
-  $('[data-view=lateral]').textContent = type==='mug' ? 'Alça' : 'Lateral';
+  const lat=$('[data-view=lateral]'); lat.textContent='Lateral'; lat.title = type==='mug' ? 'Lateral (visão da alça)' : 'Lateral';
   renderModels(); refresh(); S.emit('product');
   const v=state.side==='verso'?'verso':'frente'; setActiveView(v); S.view(v);
 }
@@ -1310,7 +1310,7 @@ $$('.qc').forEach(b=>b.addEventListener('click',()=>{
 
 $$('[data-side]').forEach(b=>b.addEventListener('click',()=>{
   state.side=b.dataset.side; $$('[data-side]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  refresh(); S.emit('side'); setActiveView(state.side==='verso'?'verso':'frente'); S.view(state.side==='verso'?'verso':'frente');
+  refresh(); S.emit('side'); setActiveView(state.side==='verso'?'verso':'frente'); S.view(state.side==='ambos'?'ambos':state.side);
 }));
 
 function setActiveView(v){ $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v)); }
@@ -1952,18 +1952,18 @@ function drawMug(c, hex, rot, tex){
   const { cx, R, top, bot, b, bandTop, bandH } = M;
   c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,MW,MH);
   c.save(); c.translate(cx+28, bot+b+10); c.scale(1,.2);
-  let g=c.createRadialGradient(0,0,10,0,0,R+150); g.addColorStop(0,'rgba(30,15,41,.38)'); g.addColorStop(.6,'rgba(30,15,41,.12)'); g.addColorStop(1,'rgba(30,15,41,0)');
+  let g=c.createRadialGradient(0,0,10,0,0,R+150); g.addColorStop(0,'rgba(30,15,41,.2)'); g.addColorStop(.6,'rgba(30,15,41,.06)'); g.addColorStop(1,'rgba(30,15,41,0)');
   c.fillStyle=g; c.beginPath(); c.arc(0,0,R+150,0,TAU); c.fill(); c.restore();
 
   const psi = Math.PI/2 - rot, sp = Math.sin(psi), cp = Math.cos(psi);
   const hp=[]; for(let i=0;i<=30;i++){ const al=-Math.PI/2+Math.PI*i/30, r=R-16+130*Math.pow(Math.max(0,Math.cos(al)),.72), y=top+290+168*Math.sin(al); hp.push([cx+r*sp, y+(b/R)*r*cp]); }
   const handle = () => {
     const p=toPath(hp); c.save(); c.lineCap='round'; c.lineJoin='round';
-    c.strokeStyle=mix(hex,-.42); c.lineWidth=52; c.stroke(p);
-    c.strokeStyle=hex; c.lineWidth=40; c.stroke(p);
-    c.strokeStyle='rgba(0,0,0,.2)'; c.lineWidth=16; c.stroke(toPath(hp.map(q=>[q[0]+10,q[1]+8])));
-    c.strokeStyle='rgba(255,255,255,.65)'; c.lineWidth=7; c.stroke(toPath(hp.map(q=>[q[0]-9,q[1]-9])));
-    c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=16; c.stroke(toPath(hp.map(q=>[q[0]-6,q[1]-6])));
+    c.strokeStyle=mix(hex,-.1); c.lineWidth=48; c.stroke(p);
+    c.strokeStyle=hex; c.lineWidth=43; c.stroke(p);
+    c.strokeStyle='rgba(70,65,80,.07)'; c.lineWidth=14; c.stroke(toPath(hp.map(q=>[q[0]+11,q[1]+9])));
+    c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; c.stroke(toPath(hp.map(q=>[q[0]-9,q[1]-9])));
+    c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=16; c.stroke(toPath(hp.map(q=>[q[0]-6,q[1]-6])));
     c.restore();
   };
   if(cp < 0) handle();
@@ -1979,28 +1979,28 @@ function drawMug(c, hex, rot, tex){
     }
   }
   g=c.createLinearGradient(cx-R,0,cx+R,0);
-  [[0,.36],[.06,.18],[.18,.04],[.34,0],[.62,0],[.8,.07],[.93,.22],[1,.38]].forEach(([o,v])=>g.addColorStop(o,`rgba(0,0,0,${v})`));
+  [[0,.15],[.05,.07],[.15,.015],[.3,0],[.7,0],[.86,.025],[.95,.08],[1,.16]].forEach(([o,v])=>g.addColorStop(o,`rgba(70,65,80,${v})`));
   c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
-  g=c.createLinearGradient(0,bot-70,0,bot+b); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.28)'); c.fillStyle=g; c.fillRect(cx-R,bot-70,2*R,140);
-  g=c.createLinearGradient(0,top,0,top+b+40); g.addColorStop(0,'rgba(0,0,0,.12)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(cx-R,top,2*R,b+60);
+  g=c.createLinearGradient(0,bot-70,0,bot+b); g.addColorStop(0,'rgba(70,65,80,0)'); g.addColorStop(1,'rgba(70,65,80,.07)'); c.fillStyle=g; c.fillRect(cx-R,bot-70,2*R,140);
+  g=c.createLinearGradient(0,top,0,top+b+40); g.addColorStop(0,'rgba(70,65,80,.05)'); g.addColorStop(1,'rgba(70,65,80,0)'); c.fillStyle=g; c.fillRect(cx-R,top,2*R,b+60);
   c.globalCompositeOperation='screen';
   const spec = lum(hex) > .8 ? .85 : 1;
   g=c.createLinearGradient(cx-R,0,cx+R,0);
-  [[0,0],[.1,.1*spec],[.19,.4*spec],[.25,.52*spec],[.33,.2*spec],[.5,.04],[.82,0],[.92,.16],[.97,.05],[1,0]].forEach(([o,v])=>g.addColorStop(o,`rgba(255,255,255,${v})`));
+  [[0,0],[.08,.12*spec],[.17,.42*spec],[.23,.6*spec],[.3,.26*spec],[.45,.06],[.82,0],[.91,.18],[.965,.06],[1,0]].forEach(([o,v])=>g.addColorStop(o,`rgba(255,255,255,${v})`));
   c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
   c.restore();
 
   /* borda e interior */
   c.globalCompositeOperation='source-over';
   c.fillStyle=mix(hex,.06); c.beginPath(); c.ellipse(cx,top,R,b,0,0,TAU); c.fill();
-  g=c.createLinearGradient(0,top-b,0,top+b); g.addColorStop(0,'#d6d0c8'); g.addColorStop(.3,'#f4f1ec'); g.addColorStop(.72,'#cbc5bd'); g.addColorStop(1,'#a59e95');
+  g=c.createLinearGradient(0,top-b,0,top+b); g.addColorStop(0,'#eceaf0'); g.addColorStop(.3,'#fbfbfc'); g.addColorStop(.72,'#e9e8ec'); g.addColorStop(1,'#d9d7dd');
   c.fillStyle=g; c.beginPath(); c.ellipse(cx,top+2,R-15,b-5,0,0,TAU); c.fill();
-  c.strokeStyle='rgba(0,0,0,.18)'; c.lineWidth=2; c.stroke();
+  c.strokeStyle='rgba(70,65,80,.1)'; c.lineWidth=2; c.stroke();
   c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=3; c.beginPath(); c.ellipse(cx,top,R-1.5,b-1,0,.15,Math.PI-.15); c.stroke();
   c.strokeStyle='rgba(255,255,255,.5)'; c.lineWidth=2; c.beginPath(); c.ellipse(cx,top+1,R-14,b-4,0,Math.PI+.25,TAU-.25); c.stroke();
 
   if(cp >= 0){
-    soft(c, toPath(hp.map(q=>[q[0]+8,q[1]+14])), { w:40, blur:26, color:'rgba(0,0,0,.25)' });
+    soft(c, toPath(hp.map(q=>[q[0]+8,q[1]+14])), { w:40, blur:28, color:'rgba(70,65,80,.1)' });
     handle();
   }
 }
@@ -2047,7 +2047,7 @@ addEventListener('sublima:hold', e => { hold = !!e.detail; if(hold) anim = null;
 function loop(now){
   raf = 0;
   const dt = lastT ? Math.min(.05,(now-lastT)/1000) : 1/60; lastT = now;
-  vel += ((hold?1:0) - vel) * Math.min(1, dt*(hold?7:3.2));
+  vel += ((hold?1:0) - vel) * Math.min(1, dt*(hold?7:5.5));
   if(Math.abs(vel) > .003){ if(st.product==='shirt') theta += vel*150*dt; else rot -= vel*2.7*dt; }
   if(anim){ const k = Math.min((now-anim.t0)/anim.dur,1), e = anim.linear ? k : ease(k), v = anim.from + (anim.to-anim.from)*e;
     if(anim.kind==='shirt') theta=v; else rot=v; if(k>=1) anim=null; }
@@ -2074,10 +2074,12 @@ addEventListener('sublima:view', e => {
   const v = e.detail;
   if(st.product==='shirt'){
     if(v==='spin') return animate('shirt', theta+360, 2600, true);
+    if(v==='ambos') return animate('shirt', near(theta,0,360)+360, 2400);
     const t = { frente:0, verso:180, lateral:90 }[v]; animate('shirt', near(theta,t,360), 650);
   } else {
     if(v==='spin') return animate('mug', rot-TAU, 2800, true);
-    const t = { frente:0, verso:Math.PI, lateral:1.05 }[v]; animate('mug', near(rot,t,TAU), 800);
+    if(v==='ambos') return animate('mug', near(rot,0,TAU)-TAU, 2600);
+    const t = { frente:0, verso:Math.PI, lateral:1.22 }[v]; animate('mug', near(rot,t,TAU), 800);
   }
 });
 
