@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E0F29'/%3E%3Cg stroke='%23FF5A1F' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M32 12v40M12 32h40M18 18l28 28M46 18L18 46'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Fraunces:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --roxo:#1E0F29; --roxo-2:#2C1740; --roxo-3:#4A2A66; --lilas:#EDE6F5;
@@ -131,7 +131,7 @@ header.site.scrolled{border-color:var(--linha);box-shadow:0 6px 24px -18px rgba(
 .f-live .dot{width:10px;height:10px;border-radius:50%;background:var(--salvia);box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
 .f-mug{left:-4px;bottom:64px;width:172px;padding:8px;animation-delay:-2s}
-.f-mug img{border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.f-mug img{border-radius:14px;aspect-ratio:4/3;object-fit:contain;width:100%;background:radial-gradient(120% 90% at 50% 30%,#fff,#F1EAE2 60%,#E4DAEA)}
 .f-mug p{font:600 12px/1.2 var(--f-ui);padding:8px 4px 2px;color:var(--muted)}
 .f-mug p b{display:block;white-space:nowrap;font:800 15px/1.1 var(--f-title);color:var(--coral)}
 .badge-rot{position:absolute;right:2%;bottom:-6px;z-index:3;width:108px;height:108px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:var(--sh-coral)}
@@ -158,7 +158,9 @@ section.blk{padding:72px 0}
 .pcard{position:relative;display:flex;flex-direction:column;background:var(--branco);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-1);border:0;padding:0;text-align:left;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .pcard:hover{transform:translateY(-6px);box-shadow:var(--sh-2)}
 .pcard .ph{position:relative;aspect-ratio:6/5;overflow:hidden;background:var(--off-2)}
-.pcard.mug .ph{aspect-ratio:3/2}
+.pcard.mug .ph{aspect-ratio:3/2;background:radial-gradient(120% 95% at 50% 35%,#FFFFFF 0%,#F6F0E8 50%,#E9DFEC 100%)}
+.pcard.mug .ph img{object-fit:contain;padding:12px 0 4px;opacity:0;transition:opacity .5s,transform .9s var(--ease)}
+.pcard.mug .ph img.on{opacity:1}
 .pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .pcard:hover .ph img{transform:scale(1.06)}
 .pcard .tag{position:absolute;top:14px;left:14px;z-index:2;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);font:700 12px/1 var(--f-ui);color:var(--tinta)}
@@ -255,7 +257,12 @@ section.blk{padding:72px 0}
 .ai-msg{display:flex;gap:8px;align-items:flex-start;font:700 13.5px/1.35 var(--f-title);color:var(--roxo)}
 .ai-msg small{display:block;font:500 12px/1.4 var(--f-ui);color:var(--texto);margin-top:3px}
 .ai-spin{width:16px;height:16px;flex:none;margin-top:1px;border-radius:50%;border:2.5px solid rgba(110,59,184,.25);border-top-color:#6E3BB8;animation:spin .8s linear infinite}
-.ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ai-btns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media (min-width:420px){.ai-btns{grid-template-columns:1.25fr 1fr}}
+.ai-seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:#fff;border:1.5px solid #E2D6F0}
+.ai-seg button{border:0;background:transparent;border-radius:9px;min-height:38px;padding:4px 6px;font:700 12px/1.15 var(--f-title);color:var(--muted);transition:background .2s,color .2s}
+.ai-seg button[aria-pressed=true]{background:var(--roxo);color:#fff}
+.ai-seg button:disabled{cursor:not-allowed;opacity:.55}
 .ai-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid #E2D6F0;background:#fff;font:700 12.5px/1.15 var(--f-title);color:var(--tinta);text-align:left;transition:border-color .2s,background .2s,transform .2s}
 .ai-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--coral)}
 .ai-btn svg{width:15px;height:15px;flex:none;color:#6E3BB8}
@@ -369,6 +376,7 @@ dialog::backdrop{background:rgba(20,8,28,.62);backdrop-filter:blur(4px)}
 .gal-main img.fade{opacity:.25}
 .gal-tag{position:absolute;left:4px;top:4px;padding:7px 12px;border-radius:999px;background:var(--roxo);color:#fff;font:700 12px/1 var(--f-title)}
 .gal-colors{position:absolute;right:4px;bottom:2px;z-index:2;display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:var(--sh-1)}
+.gal-colors[hidden]{display:none}
 .gal-colors button{width:24px;height:24px;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(30,15,41,.18);transition:transform .2s}
 .gal-colors button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--coral);transform:scale(1.05)}
 .gal-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -376,6 +384,11 @@ dialog::backdrop{background:rgba(20,8,28,.62);backdrop-filter:blur(4px)}
 .gal-thumbs button:hover{transform:translateY(-2px)}
 .gal-thumbs button[aria-selected=true]{border-color:var(--coral);color:var(--tinta);box-shadow:0 0 0 3px rgba(255,90,31,.14)}
 .gal-thumbs img{width:100%;aspect-ratio:1/1;object-fit:contain;max-height:12dvh}
+.gal-thumbs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.mug-gal .gal-thumbs{gap:6px}
+.mug-gal .gal-thumbs button{font-size:10.5px;padding:3px 3px 6px}
+.mug-gal .gal-thumbs img{aspect-ratio:1/1}
+.gal-main img{image-rendering:auto}
 .pd-body{padding:22px 18px 18px}
 .pd-body h3{font-size:30px;font-weight:800;margin:10px 0 6px}
 .pd-body .sub{font-size:15px}
@@ -540,7 +553,7 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
       </div>
       <a class="float f-live" href="#estudio" data-go-studio style="text-decoration:none"><canvas id="heroMug" width="240" height="208" aria-label="Prévia ao vivo de caneca personalizada girando"></canvas><span><span class="dot"></span> Prévia ao vivo<small>gire, mude a cor, envie sua arte</small></span></a>
       <a class="float f-mug" href="#canecas" style="text-decoration:none">
-        <img src="assets/img/canecas-cannabis.webp" alt="Canecas personalizadas de cerâmica" loading="lazy">
+        <img id="heroMugImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Caneca de cerâmica personalizada com estampa Viva Cannabis">
         <p>Canecas 325 ml<b>a partir de R$ 39,90</b></p>
       </a>
       <a class="badge-rot" href="#estudio" aria-label="Ir para o estúdio 3D">
@@ -658,8 +671,8 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
           <div class="ai" id="aiBox" hidden>
             <p class="ai-msg" id="aiMsg" role="status" aria-live="polite"></p>
             <div class="ai-btns">
-              <button type="button" class="ai-btn" id="aiBg" aria-pressed="true"><svg><use href="#i-spark"/></svg><span>Fundo removido</span></button>
-              <button type="button" class="ai-btn" id="aiWhite" aria-pressed="false"><span class="ai-dot"></span><span>Branco p/ tecido escuro</span></button>
+              <div class="ai-seg" role="group" aria-label="Fundo da arte"><button type="button" id="aiBgOn" aria-pressed="true">Remover fundo</button><button type="button" id="aiBgOff" aria-pressed="false">Manter original</button></div>
+              <button type="button" class="ai-btn" id="aiWhite" aria-pressed="false"><span class="ai-dot"></span><span>Adaptar p/ tecido escuro</span></button>
             </div>
             <p class="ai-tip" id="aiTip" hidden></p>
           </div>
@@ -851,17 +864,17 @@ const PRODUCTS = [
     material:['<b>Malha leve com elastano</b>, confortável e com leve elasticidade','Toque suave e secagem rápida','Acabamento delicado na gola e nas mangas','Cores: Preto, Branco e Cinza Claro'],
     caimento:['<b>Corte acinturado</b> com mangas mais curtas','Tamanhos do P ao GG','Comprimento levemente menor','Ótima para eventos, grupos e presentes'] },
   { id:'ceramica', type:'mug', name:'Caneca Cerâmica 325 ml', price:39.90, tag:'A partir de R$ 39,90', tagClass:'hot',
-    img:'assets/img/canecas-cannabis.webp', alt:'Cinco canecas brancas de cerâmica com estampas da coleção Viva Cannabis',
+    img:'', cover:2, alt:'Caneca branca de cerâmica 325 ml com estampa Viva Cannabis',
     desc:'A clássica do café. Cerâmica resistente com estampa vibrante em volta toda.',
     material:['<b>Cerâmica branca 325 ml</b> com revestimento para sublimação','Estampa resistente ao uso diário','Pode ser personalizada em qualquer cor de fundo','Alça confortável e borda arredondada'],
     medidas:['Altura aproximada: 9,5 cm · Diâmetro: 8 cm','Área de estampa: até 20 × 8 cm (volta completa)','Pode ir ao micro-ondas','Lavar à mão prolonga a vida da estampa'] },
   { id:'magica', type:'mug', name:'Caneca Mágica', price:54.90, tag:'Efeito surpresa', tagClass:'',
-    img:'assets/img/canecas-tempo.webp', alt:'Canecas com estampas botânicas e frases de florescer',
+    img:'', cover:0, alt:'Caneca mágica com estampa Bom dia, flor do dia',
     desc:'A estampa aparece quando a bebida quente entra. Presente que vira momento.',
     material:['<b>Cerâmica 325 ml com camada termossensível</b>','Fica escura e revela a arte com líquido quente','Efeito reversível, acontece em todo uso','Ideal para fotos, declarações e surpresas'],
     medidas:['Altura aproximada: 9,5 cm · Diâmetro: 8 cm','Área de estampa: até 20 × 8 cm','Não vai ao micro-ondas nem à lava-louças','Lavar à mão com esponja macia'] },
   { id:'kit', type:'mug', name:'Kit Presente Afetivo', price:69.90, tag:'Pronto pra presentear', tagClass:'green',
-    img:'assets/img/canecas-raizes.webp', alt:'Canecas com estampas afetivas de raízes, coração e cuidado',
+    img:'', cover:0, alt:'Kit presente com caneca Nossa raiz é o cuidado e caixa kraft',
     desc:'Caneca personalizada + caixinha + cartão com mensagem. Chega pronto pra entregar.',
     material:['<b>Caneca cerâmica 325 ml</b> personalizada','Caixinha presenteável com proteção interna','Cartão com a sua mensagem escrita','Ótimo para aniversários, datas especiais e equipes'],
     medidas:['Caixa aproximada: 12 × 12 × 10 cm','Mensagem do cartão: até 300 caracteres','Pode incluir nome de quem recebe na arte','Opções de laço e tag sob consulta'] }
@@ -994,6 +1007,7 @@ const ARTS = {
 
 S.makeArt = kind => ARTS[kind]();
 function setArtImage(img, name, isDefault){
+  state.galleryArt=null;
   state.art.img=img; state.art.name=name; state.art.isDefault=!!isDefault;
   S.emit('art');
 }
@@ -1002,7 +1016,7 @@ function loadDefaultArt(kind='default'){ setArtImage(ARTS[kind](), null, true); 
 /* ---------- Render dos cards ---------- */
 function productCard(p){
   const b=document.createElement('button'); b.type='button'; b.className='pcard rv'+(p.type==='mug'?' mug':''); b.dataset.pid=p.id;
-  b.innerHTML=`<div class="ph"><span class="tag ${p.tagClass}">${p.tag}</span><img src="${p.img}" alt="${p.alt}" loading="lazy" width="660" height="550"><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
+  b.innerHTML=`<div class="ph"><span class="tag ${p.tagClass}">${p.tag}</span><img src="${p.img||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt="${p.alt}" loading="lazy" width="660" height="550" ${p.type==='mug'?`data-cover="${p.id}"`:''}><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
   <div class="bd"><h3>${p.name}</h3><p class="desc">${p.desc}</p>
   <div class="meta"><div class="price"><small>${p.type==='mug'?'a partir de':'a partir de'}</small><b>${brl(p.price)}</b></div><span class="cta-l">Ver detalhes →</span></div></div>`;
   b.addEventListener('click',()=>openProduct(p.id));
@@ -1035,37 +1049,135 @@ $$('dialog').forEach(d=>{
   d.addEventListener('click',e=>{ if(e.target===d || e.target.closest('[data-close]')) closeDialog(d); });
 });
 
-let pdCurrent=null, gal={ model:null, color:'preto', ang:'frente', views:null };
+/* =========================================================
+   ESTAMPAS DAS CANECAS · desenhadas em canvas (nítidas em qualquer tamanho)
+   ========================================================= */
+const FR='"Fraunces", Georgia, "Times New Roman", serif', PJ='"Plus Jakarta Sans", Arial, sans-serif';
+const C_VERDE='#1f4d2b', C_SALVIA='#2D6A4F', C_TERRA='#b5652a', C_ROXO='#6E3BB8', C_CORAL='#FF5A1F', C_CAFE='#5b3a1e';
+function T(x,t,y,font,size,color,maxW=880){ let s2=size; x.font=font.replace('{s}',s2); while(x.measureText(t).width>maxW && s2>24){ s2-=4; x.font=font.replace('{s}',s2); }
+  x.fillStyle=color; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillText(t,500,y); }
+const F_IT=`italic 600 {s}px ${FR}`, F_SER=`700 {s}px ${FR}`, F_BOLD=`800 {s}px ${PJ}`, F_SEMI=`700 {s}px ${PJ}`;
+function sprout(x,cx,cy,s2,col=C_SALVIA){ x.save(); x.translate(cx,cy); x.scale(s2,s2);
+  x.strokeStyle=col; x.lineWidth=12; x.lineCap='round'; x.beginPath(); x.moveTo(0,0); x.bezierCurveTo(6,-60,-6,-110,0,-170); x.stroke();
+  x.save(); x.translate(0,-150); x.rotate(-1.05); leaf(x,130,48,'#4f9a3a'); x.restore(); x.save(); x.translate(0,-160); x.rotate(.95); leaf(x,145,52,'#62b043'); x.restore(); x.restore(); }
+function soil(x,cx,cy,w){ x.fillStyle=C_CAFE; x.beginPath(); x.ellipse(cx,cy,w,w*.18,0,0,7); x.fill(); }
+function roots(x,cx,cy,s2,col=C_CAFE){ x.save(); x.translate(cx,cy); x.scale(s2,s2); x.strokeStyle=col; x.lineCap='round';
+  for(let i=0;i<9;i++){ const dx=(i-4); x.lineWidth=7-Math.abs(dx); x.beginPath(); x.moveTo(0,0); x.bezierCurveTo(dx*20,50,dx*48,90,dx*62,150+(i%3)*18); x.stroke();
+    x.lineWidth=2.5; x.beginPath(); x.moveTo(dx*34,72); x.lineTo(dx*34+(dx>=0?22:-22),112); x.stroke(); } x.restore(); }
+function cannabisLeaf(x,cx,cy,s2,base='#2f8040'){ x.save(); x.translate(cx,cy); x.scale(s2,s2);
+  [[-1.45,.48],[-1.0,.7],[-.5,.9],[0,1],[.5,.9],[1.0,.7],[1.45,.48]].forEach(([a2,k],i)=>{ x.save(); x.rotate(a2*.78); const len=420*k, w=46*k;
+    x.beginPath(); x.moveTo(0,0); const st=14;
+    for(let j=0;j<=st;j++){ const t=j/st; x.lineTo(w*Math.sin(Math.PI*Math.pow(t,.8))*(j%2?1:.78),-len*t); }
+    for(let j=st;j>=0;j--){ const t=j/st; x.lineTo(-w*Math.sin(Math.PI*Math.pow(t,.8))*(j%2?1:.78),-len*t); }
+    x.closePath(); const g=x.createLinearGradient(0,0,0,-len); g.addColorStop(0,'#1d5a32'); g.addColorStop(1,i%2?'#3f9b4f':base); x.fillStyle=g; x.fill();
+    x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=3; x.beginPath(); x.moveTo(0,-6); x.lineTo(0,-len*.9); x.stroke(); x.restore(); });
+  x.strokeStyle='#1d5a32'; x.lineWidth=14; x.lineCap='round'; x.beginPath(); x.moveTo(0,0); x.lineTo(0,90); x.stroke(); x.restore(); }
+function sun(x,cx,cy,r,col='#E8A33A'){ x.save(); x.translate(cx,cy); x.strokeStyle=col; x.lineCap='round';
+  for(let i=0;i<18;i++){ const a2=i*Math.PI*2/18; x.lineWidth=i%2?5:8; x.beginPath(); x.moveTo(Math.cos(a2)*r*1.25,Math.sin(a2)*r*1.25); x.lineTo(Math.cos(a2)*r*(i%2?1.6:1.8),Math.sin(a2)*r*(i%2?1.6:1.8)); x.stroke(); }
+  const g=x.createRadialGradient(-r*.3,-r*.3,5,0,0,r); g.addColorStop(0,'#FFD36B'); g.addColorStop(1,col); x.fillStyle=g; x.beginPath(); x.arc(0,0,r,0,7); x.fill(); x.restore(); }
+function heart(x,cx,cy,s2,fill=C_CORAL,stroke){ x.save(); x.translate(cx,cy); x.scale(s2,s2); x.beginPath(); x.moveTo(0,60);
+  x.bezierCurveTo(-140,-30,-90,-150,0,-80); x.bezierCurveTo(90,-150,140,-30,0,60); x.closePath();
+  if(stroke){ x.strokeStyle=stroke; x.lineWidth=10; x.stroke(); } else { x.fillStyle=fill; x.fill(); } x.restore(); }
+function heartRoots(x,cx,cy,s2){ x.save(); x.translate(cx,cy); x.scale(s2,s2); x.lineCap='round';
+  for(let k=0;k<7;k++){ const o=(k-3)*7; x.strokeStyle=k%2?'#3d7a45':C_VERDE; x.lineWidth=k===3?11:4;
+    x.beginPath(); x.moveTo(0,250+o*.4); x.bezierCurveTo(-260+o,90,-230-o*.6,-160,-5,-60+o*.5); x.stroke();
+    x.beginPath(); x.moveTo(0,250+o*.4); x.bezierCurveTo(260-o,90,230+o*.6,-160,5,-60+o*.5); x.stroke(); }
+  for(let i=0;i<14;i++){ const a2=-2.4+i*.35, r2=180+(i%3)*30; x.lineWidth=3; x.beginPath(); x.moveTo(Math.cos(a2)*r2*.7,Math.sin(a2)*r2*.7+40); x.lineTo(Math.cos(a2)*r2,Math.sin(a2)*r2+40); x.stroke(); }
+  x.strokeStyle=C_VERDE; x.lineWidth=10; x.beginPath(); x.moveTo(0,250); x.lineTo(0,330); x.stroke(); roots(x,0,330,.7,C_VERDE); x.restore(); }
+function bean(x,cx,cy,r,a2){ x.save(); x.translate(cx,cy); x.rotate(a2); x.fillStyle=C_CAFE; x.beginPath(); x.ellipse(0,0,r,r*.7,0,0,7); x.fill();
+  x.strokeStyle='#E9D8C4'; x.lineWidth=r*.14; x.beginPath(); x.moveTo(-r*.8,0); x.bezierCurveTo(-r*.3,-r*.3,r*.3,r*.3,r*.8,0); x.stroke(); x.restore(); }
+const MUG_DESIGNS = {
+  ceramica: [
+    { short:'Cultive', name:'Cultive o que te faz crescer', draw:x=>{ sprout(x,500,330,1.3); soil(x,500,335,150);
+      T(x,'Cultive',600,F_IT,230,C_VERDE); T(x,'O QUE TE FAZ',690,F_BOLD,72,C_TERRA); T(x,'crescer',860,F_IT,210,C_VERDE); } },
+    { short:'Cada vida', name:'Cada vida tem seu tempo', draw:x=>{ T(x,'Cada vida',250,F_SER,170,C_VERDE); T(x,'tem seu tempo',390,F_IT,120,C_TERRA);
+      [[260,.55],[500,.85],[740,1.15]].forEach(([cx,k])=>{ sprout(x,cx,800,k); soil(x,cx,805,70+60*k); });
+      x.strokeStyle=C_CAFE; x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.moveTo(120,835); x.lineTo(880,835); x.stroke(); } },
+    { short:'Viva Cannabis', name:'Viva Cannabis', draw:x=>{ sun(x,500,330,150,'rgba(232,163,58,.55)'); cannabisLeaf(x,500,560,.95); roots(x,500,650,1);
+      T(x,'Viva Cannabis',940,F_IT,150,C_VERDE); } },
+    { short:'Mais planta', name:'Mais planta, menos pressa', draw:x=>{ T(x,'MAIS',290,F_BOLD,230,C_VERDE); T(x,'PLANTA,',500,F_BOLD,230,C_VERDE);
+      T(x,'menos pressa.',680,F_IT,150,C_ROXO); cannabisLeaf(x,500,930,.36); } },
+    { short:'Florescer', name:'Florescer também leva tempo', draw:x=>{ x.strokeStyle=C_TERRA; x.lineWidth=8; x.beginPath(); x.arc(500,470,400,0,7); x.stroke();
+      x.lineWidth=3; x.beginPath(); x.arc(500,470,375,0,7); x.stroke(); sun(x,500,390,95); sprout(x,500,560,1.15); soil(x,500,565,140);
+      T(x,'florescer',760,F_IT,170,C_VERDE,640); T(x,'TAMBÉM LEVA TEMPO',830,F_SEMI,44,C_TERRA,560); } }
+  ],
+  magica: [
+    { short:'Bom dia', name:'Bom dia, flor do dia', draw:x=>{ sun(x,500,280,120); T(x,'Bom dia,',620,F_IT,200,C_ROXO); T(x,'FLOR DO DIA',770,F_BOLD,110,C_CORAL);
+      [[300,860],[500,880],[700,860]].forEach(([cx,cy],i)=>{ x.save(); x.translate(cx,cy); for(let k=0;k<5;k++){ x.rotate(Math.PI*2/5); x.fillStyle=i===1?'#F4A3B8':'#FFD36B'; x.beginPath(); x.ellipse(0,-22,14,24,0,0,7); x.fill(); } x.fillStyle=C_TERRA; x.beginPath(); x.arc(0,0,12,0,7); x.fill(); x.restore(); }); } },
+    { short:'Café primeiro', name:'Primeiro o café, depois o mundo', draw:x=>{ T(x,'PRIMEIRO',300,F_BOLD,140,C_ROXO); T(x,'o café,',520,F_IT,240,C_CAFE); T(x,'DEPOIS O MUNDO.',680,F_BOLD,92,C_CORAL);
+      [[330,850,.3],[500,870,-.4],[670,850,.6]].forEach(([cx,cy,a2])=>bean(x,cx,cy,52,a2)); } },
+    { short:'Respira', name:'Respira, vai dar certo', draw:x=>{ T(x,'Respira.',440,F_IT,230,C_SALVIA); T(x,'VAI DAR CERTO.',620,F_BOLD,110,C_CORAL);
+      [[220,700,-.6],[780,700,.6],[500,800,0]].forEach(([cx,cy,a2])=>{ x.save(); x.translate(cx,cy); x.rotate(a2); leaf(x,150,55,'#62b043'); x.restore(); }); } },
+    { short:'Raiz forte', name:'Raiz forte, mente livre', draw:x=>{ cannabisLeaf(x,500,330,.55); roots(x,500,390,.8);
+      T(x,'Raiz forte,',720,F_SER,150,C_VERDE); T(x,'mente livre.',870,F_IT,140,C_ROXO); } },
+    { short:'Feito com amor', name:'Feito com amor', draw:x=>{ heart(x,500,360,1.9); heart(x,500,360,2.25,null,C_ROXO);
+      T(x,'FEITO COM',720,F_BOLD,96,C_ROXO); T(x,'amor',920,F_IT,230,C_CORAL); } }
+  ],
+  kit: [
+    { short:'Nossa raiz', name:'Nossa raiz é o cuidado', draw:x=>{ heartRoots(x,500,330,.95); T(x,'Nossa raiz',800,F_IT,150,C_VERDE); T(x,'é o cuidado',920,F_IT,120,C_TERRA); } },
+    { short:'Obrigada', name:'Obrigada por tanto', draw:x=>{ heart(x,500,250,.9); T(x,'Obrigada',560,F_IT,220,C_ROXO); T(x,'POR TANTO.',720,F_BOLD,130,C_CORAL);
+      heart(x,250,860,.35); heart(x,500,890,.45); heart(x,750,860,.35); } },
+    { short:'Pertencer', name:'Pertencer é criar raízes', draw:x=>{ sprout(x,500,330,1.15); soil(x,500,335,120); roots(x,500,345,1.1);
+      T(x,'Pertencer',760,F_IT,190,C_VERDE); T(x,'É CRIAR RAÍZES',870,F_SEMI,72,C_TERRA); } },
+    { short:'Aniversário', name:'Feliz aniversário', draw:x=>{ const cols=[C_CORAL,C_ROXO,'#E8A33A',C_SALVIA,'#F4A3B8'];
+      for(let i=0;i<34;i++){ const a2=i*2.39996, r2=330+(i*53%170), cx=500+Math.cos(a2)*r2, cy=500+Math.sin(a2)*r2*.85; x.save(); x.translate(cx,cy); x.rotate(a2); x.fillStyle=cols[i%5];
+        if(i%3) x.fillRect(-14,-6,28,12); else { x.beginPath(); x.arc(0,0,10,0,7); x.fill(); } x.restore(); }
+      T(x,'Feliz',420,F_IT,220,C_CORAL,640); T(x,'ANIVERSÁRIO',590,F_BOLD,120,C_ROXO,700); T(x,'com carinho',700,F_IT,70,C_TERRA,600); } },
+    { short:'Mãe', name:'Mãe, você é casa', draw:x=>{ T(x,'Mãe,',430,F_IT,260,C_ROXO); T(x,'você é casa.',620,F_SER,130,C_CORAL);
+      x.save(); x.translate(500,820); x.strokeStyle=C_SALVIA; x.lineWidth=12; x.lineJoin='round'; x.lineCap='round';
+      x.beginPath(); x.moveTo(-110,10); x.lineTo(0,-90); x.lineTo(110,10); x.moveTo(-80,-15); x.lineTo(-80,110); x.lineTo(80,110); x.lineTo(80,-15); x.stroke(); x.restore(); heart(x,500,885,.35); } }
+  ]
+};
+const designCache=new Map();
+function makeDesign(d){ if(!designCache.has(d)){ const c=document.createElement('canvas'); c.width=c.height=1000; d.draw(c.getContext('2d')); designCache.set(d,c); } return designCache.get(d); }
+const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load(`italic 600 80px ${FR}`), document.fonts.load(`700 80px ${FR}`), document.fonts.load(`800 80px ${PJ}`), document.fonts.load(`700 80px ${PJ}`)]).catch(()=>{}) : Promise.resolve();
+const engineReady = new Promise(r=>{ if(S.ready) r(); else addEventListener('sublima:ready',()=>r(),{once:true}); });
+const mugShots=new Map();
+function mugShot(model,i,size){ const key=model+'|'+i+'|'+(size||'full'); if(!mugShots.has(key)){
+  const out=S.renderMug(makeDesign(MUG_DESIGNS[model][i]), { kit:model==='kit' });
+  const [cx,cy,cw,ch] = model==='kit' ? [40,96,950,748] : [218,96,760,748];
+  const W2=size||cw, c=document.createElement('canvas'); c.width=W2; c.height=Math.round(W2*ch/cw);
+  const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(out,cx,cy,cw,ch,0,0,c.width,c.height);
+  mugShots.set(key,c.toDataURL('image/webp',.92)); } return mugShots.get(key); }
+function mugGallery(model){ return Promise.all([fontsReady,engineReady]).then(()=>MUG_DESIGNS[model].map((d,i)=>({ src:mugShot(model,i), label:d.name, alt:`${byId(model).name} com a estampa ${d.name}` }))); }
+/* capas dos cards e do topo, geradas em alta definição */
+Promise.all([fontsReady,engineReady]).then(()=>{
+  const run=()=>{ document.querySelectorAll('img[data-cover]').forEach(img=>{ const p=byId(img.dataset.cover); img.src=mugShot(p.id,p.cover,1100); p.img=img.src; img.onload=()=>img.classList.add('on'); });
+    const h=$('#heroMugImg'); if(h) h.src=mugShot('ceramica',2,520); };
+  (window.requestIdleCallback||setTimeout)(run,{timeout:800});
+});
+
+/* ---------- galeria do modal (camisetas: 4 ângulos · canecas: 5 estampas) ---------- */
+let pdCurrent=null, gal={ mode:null, model:null, color:'preto', idx:0, items:[], req:0 };
+function buildThumbs(labels){ const t=$('.gal-thumbs'); t.style.gridTemplateColumns=`repeat(${labels.length},minmax(0,1fr))`;
+  t.innerHTML=labels.map((l,i)=>`<button type="button" role="tab" data-i="${i}"><img alt=""><span>${l}</span></button>`).join(''); }
 function setupGallery(p){
-  const on = p.type==='shirt' && !!S.shirtViews;
-  $('#pdGal').hidden=!on; $('#pdMedia').classList.toggle('has-gal',on);
+  const on = (p.type==='shirt' && !!S.shirtViews) || (p.type==='mug' && !!S.renderMug);
+  $('#pdGal').hidden=!on; $('#pdMedia').classList.toggle('has-gal',on); $('#pdMedia').classList.toggle('mug-gal',on&&p.type==='mug');
   if(!on) return;
-  gal.model=p.id; gal.ang='frente'; gal.color=state.shirtColor; renderGallery();
+  gal.mode=p.type; gal.model=p.id; gal.idx=0; gal.items=[];
+  $('.gal-colors').hidden = p.type!=='shirt';
+  if(p.type==='shirt'){ gal.color=state.shirtColor; buildThumbs(['Frente','Costas','Esquerda','Direita']); }
+  else buildThumbs(MUG_DESIGNS[p.id].map(d=>d.short));
+  renderGallery();
 }
-function showAngle(){
-  const v=gal.views; if(!v) return;
-  const names={frente:'Frente',costas:'Costas',esquerda:'Lado esquerdo',direita:'Lado direito'};
-  const m=$('#galMain'); m.src=v[gal.ang];
-  m.alt=pdCurrent.name+' '+CONFIG.shirtColors[gal.color].name+', vista '+names[gal.ang].toLowerCase();
-  $('#galTag').textContent=names[gal.ang];
-  $$('.gal-thumbs [data-ang]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ang===gal.ang));
-}
+function showItem(){ const it=gal.items[gal.idx]; if(!it) return; const m=$('#galMain'); m.src=it.src; m.alt=it.alt; $('#galTag').textContent=it.label;
+  $$('.gal-thumbs [data-i]').forEach(b=>b.setAttribute('aria-selected', +b.dataset.i===gal.idx)); }
 function renderGallery(){
+  const req=++gal.req; $('#galMain').classList.add('fade');
   $$('[data-gc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gc===gal.color));
-  const want=gal.model+'|'+gal.color; $('#galMain').classList.add('fade');
-  S.shirtViews(gal.model, gal.color).then(v=>{
-    if(want!==gal.model+'|'+gal.color) return;
-    gal.views=v; $$('.gal-thumbs [data-ang]').forEach(b=>{ b.querySelector('img').src=v[b.dataset.ang]; });
-    showAngle(); $('#galMain').classList.remove('fade');
-  });
+  const pr = gal.mode==='shirt'
+    ? S.shirtViews(gal.model,gal.color).then(v=>[['frente','Frente'],['costas','Costas'],['esquerda','Lado esquerdo'],['direita','Lado direito']].map(([k,l])=>({ src:v[k], label:l, alt:`${pdCurrent.name} ${CONFIG.shirtColors[gal.color].name}, vista ${l.toLowerCase()}` })))
+    : mugGallery(gal.model);
+  pr.then(items=>{ if(req!==gal.req) return; gal.items=items; $$('.gal-thumbs [data-i]').forEach(b=>{ b.querySelector('img').src=items[+b.dataset.i].src; }); showItem(); $('#galMain').classList.remove('fade'); });
 }
-$('.gal-thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-ang]'); if(!b) return; gal.ang=b.dataset.ang; showAngle(); });
+$('.gal-thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; gal.idx=+b.dataset.i; showItem(); });
 $('.gal-colors').addEventListener('click',e=>{ const b=e.target.closest('[data-gc]'); if(!b) return; gal.color=b.dataset.gc; renderGallery(); });
-/* deslizar na foto principal troca o ângulo */
-(()=>{ let x0=null; const order=['frente','direita','costas','esquerda'];
+/* deslizar na imagem principal troca o item */
+(()=>{ let x0=null;
   $('.gal-main').addEventListener('pointerdown',e=>{ if(!e.target.closest('.gal-colors')) x0=e.clientX; });
-  $('.gal-main').addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)<30) return;
-    const i=order.indexOf(gal.ang); gal.ang=order[(i+(dx<0?1:3))%4]; showAngle(); });
+  $('.gal-main').addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)<30||!gal.items.length) return;
+    const n=gal.items.length; gal.idx=(gal.idx+(dx<0?1:n-1))%n; showItem(); });
 })();
 function openProduct(id){
   const p=byId(id); pdCurrent=p;
@@ -1091,7 +1203,9 @@ $('#pdTabs').addEventListener('click',e=>{
 $('#pdStudio').addEventListener('click',()=>{
   const p=pdCurrent; closeDialog($('#dlgProduct'));
   if(p.type==='shirt'){ state.shirtModel=p.id; if(gal.color!==state.shirtColor){ const sw=document.querySelector('#shirtColors [data-color='+gal.color+']'); if(sw) sw.click(); } } else state.mugModel=p.id;
-  setProduct(p.type); goStudio();
+  setProduct(p.type);
+  if(p.type==='mug' && gal.mode==='mug'){ const d=MUG_DESIGNS[p.id][gal.idx]; clearUpload(true); setArtImage(makeDesign(d),null,false); state.collection=null; state.galleryArt=`Estampa “${d.name}”, da galeria de canecas`; toast(`Estampa “${d.name}” aplicada no estúdio ✨`); }
+  goStudio();
 });
 $('#pdWpp').addEventListener('click',()=>openWpp(`Olá, Sublima Sublime! 👋\nTenho interesse em *${pdCurrent.name}* (a partir de ${brl(pdCurrent.price)}). Pode me tirar umas dúvidas?`));
 
@@ -1126,7 +1240,7 @@ $$('[data-wpp]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); 
 $('#checkout').addEventListener('click',()=>{
   const c=calc(), sideTxt={frente:'Frente',verso:'Verso',ambos:'Frente e Verso'}[state.side];
   const cor = state.product==='shirt' ? CONFIG.shirtColors[state.shirtColor].name : `${colorName(state.mugHue, 100-state.mugY*100)} (${state.mugHex})`;
-  const arq = state.art.name ? `${state.art.name} (vou anexar aqui na conversa)` : (state.collection ? `Estampa da coleção ${state.collection}` : 'Ainda não enviei, vou mandar aqui na conversa');
+  const arq = state.art.name ? `${state.art.name} (vou anexar aqui na conversa)` : state.galleryArt ? state.galleryArt : (state.collection ? `Estampa da coleção ${state.collection}` : 'Ainda não enviei, vou mandar aqui na conversa');
   const lines = [
     'Olá, Sublima Sublime! 👋 Montei meu pedido no Estúdio 3D:','',
     `🛍️ *Produto:* ${c.m.name}`,
@@ -1342,21 +1456,22 @@ function applyArt(){
 }
 function aiMsg(html,busy){ $('#aiMsg').innerHTML=(busy?'<span class="ai-spin"></span>':'')+`<span>${html}</span>`; }
 function updateAiUi(){
-  const bgBtn=$('#aiBg'), wBtn=$('#aiWhite');
-  const canToggle = !proc.svgSrc && !proc.hadAlpha;
-  bgBtn.disabled = !canToggle || proc.busy; bgBtn.setAttribute('aria-pressed', proc.bg && (proc.removed||proc.hadAlpha||proc.svgSrc) ? 'true':'false');
-  bgBtn.querySelector('span').textContent = proc.svgSrc ? 'Já é vetorial' : proc.hadAlpha ? 'Já era transparente' : (proc.bg && proc.removed ? 'Fundo removido · ver original' : 'Remover fundo');
+  const on=$('#aiBgOn'), off=$('#aiBgOff'), wBtn=$('#aiWhite');
+  const canToggle = !proc.svgSrc && !proc.hadAlpha, active = proc.bg && !!(proc.removed||proc.hadAlpha||proc.svgSrc);
+  on.disabled = off.disabled = !canToggle || proc.busy;
+  on.setAttribute('aria-pressed', active?'true':'false'); off.setAttribute('aria-pressed', active?'false':'true');
+  on.textContent = proc.svgSrc ? 'Já é vetorial' : proc.hadAlpha ? 'Já é transparente' : 'Remover fundo';
   wBtn.disabled = proc.busy || !proc.bg || (!proc.removed && !proc.hadAlpha && !proc.svgSrc);
   wBtn.setAttribute('aria-pressed', proc.white?'true':'false');
-  wBtn.querySelector('span:last-child').textContent = proc.white ? 'Cores originais' : 'Branco p/ tecido escuro';
+  wBtn.querySelector('span:last-child').textContent = proc.white ? 'Voltar às cores originais' : 'Adaptar p/ tecido escuro';
   const tip=$('#aiTip');
   const showTip = proc.dark && !proc.white && state.product==='shirt' && state.shirtColor==='preto' && !wBtn.disabled;
-  tip.hidden=!showTip; if(showTip) tip.textContent='Dica: sua arte é escura e a camiseta é preta. Toque em "Branco p/ tecido escuro" para dar contraste.';
+  tip.hidden=!showTip; if(showTip) tip.textContent='Dica: sua arte é escura e a camiseta é preta. Toque em "Adaptar p/ tecido escuro" para deixar a arte branca e com contraste.';
   wBtn.classList.toggle('pulse', showTip);
   if(proc.busy) return;
   if(proc.svgSrc) aiMsg('✨ IA Sublima: arte vetorial recebida, nítida em qualquer tamanho');
   else if(!proc.bg) aiMsg(proc.photo ? '✨ IA Sublima: parece uma foto, então mantivemos o fundo.<small>Quer testar sem o fundo? Toque em “Remover fundo”.</small>' : 'Mostrando o arquivo original, com fundo.');
-  else if(proc.didVector) aiMsg(proc.hadAlpha ? '✨ IA Sublima: arte transparente otimizada em alta definição (vetor SVG)' : '✨ IA Sublima: Fundo removido e arte otimizada em alta definição');
+  else if(proc.didVector) aiMsg(proc.hadAlpha ? '✨ IA Sublima: arte transparente vetorizada em alta definição' : '✨ IA Sublima: Fundo removido e arte vetorizada em alta definição');
   else if(proc.removed && !proc.hadAlpha) aiMsg('✨ IA Sublima: Fundo removido e arte otimizada'+(proc.vecFailed?'<small>A versão vetorial não carregou agora, mas a arte está em boa resolução.</small>':'<small>Imagens com muitas cores, como fotos, ficam em alta resolução sem vetorização.</small>'));
   else aiMsg('✨ IA Sublima: arte transparente aplicada em boa resolução');
 }
@@ -1390,7 +1505,8 @@ async function forceRemove(){
   if(pal.n<=14){ aiMsg('Vetorizando em alta definição…',true); try{ const svg=await vectorize(proc.removed,pal.n); if(token!==proc.token) return; proc.vector=await svgImage(svg); proc.vectorWhite=await svgImage(svg.replace(/rgb\(\d+,\d+,\d+\)/g,'rgb(255,255,255)')); proc.didVector=true; }catch(e){ proc.vecFailed=true; } }
   proc.busy=false; applyArt();
 }
-$('#aiBg').addEventListener('click',()=>{ if(proc.bg && proc.removed){ proc.bg=false; applyArt(); } else forceRemove(); });
+$('#aiBgOn').addEventListener('click',()=>{ if(!(proc.bg && proc.removed)) forceRemove(); });
+$('#aiBgOff').addEventListener('click',()=>{ if(proc.bg){ proc.bg=false; applyArt(); } });
 $('#aiWhite').addEventListener('click',()=>{ proc.white=!proc.white; applyArt(); toast(proc.white?'Arte em branco para tecido escuro ✨':'Cores originais de volta'); });
 document.querySelectorAll('#shirtColors .sw, [data-product]').forEach(b=>b.addEventListener('click',()=>{ if(proc.name) setTimeout(updateAiUi,0); }));
 S.artTreatment=()=>{
@@ -1992,6 +2108,28 @@ if(mini){
   requestAnimationFrame(spin);
 }
 
+/* render de caneca para vitrine e galeria (mesmo motor do estúdio) */
+function drawKitBox(c){
+  c.save();
+  c.save(); c.translate(250,825); c.scale(1,.18); const g0=c.createRadialGradient(0,0,10,0,0,240); g0.addColorStop(0,'rgba(30,15,41,.3)'); g0.addColorStop(1,'rgba(30,15,41,0)'); c.fillStyle=g0; c.beginPath(); c.arc(0,0,240,0,TAU); c.fill(); c.restore();
+  let g=c.createLinearGradient(70,0,430,0); g.addColorStop(0,'#b88d63'); g.addColorStop(.5,'#cfa77c'); g.addColorStop(1,'#a87d55');
+  c.fillStyle=g; c.fillRect(80,470,340,350);
+  g=c.createLinearGradient(0,430,0,520); g.addColorStop(0,'#d8b48a'); g.addColorStop(1,'#bf9468'); c.fillStyle=g; c.fillRect(66,430,368,86);
+  c.fillStyle='rgba(0,0,0,.16)'; c.fillRect(80,516,340,14);
+  c.strokeStyle='#efe3cf'; c.lineWidth=7; c.beginPath(); c.moveTo(250,430); c.lineTo(250,820); c.moveTo(66,600); c.lineTo(434,600); c.stroke();
+  c.lineWidth=6; c.beginPath(); c.ellipse(228,418,34,18,-.5,0,TAU); c.ellipse(272,418,34,18,.5,0,TAU); c.stroke();
+  c.save(); c.translate(140,690); c.rotate(-.12); c.fillStyle='#fffdf8'; c.shadowColor='rgba(0,0,0,.2)'; c.shadowBlur=10; c.shadowOffsetY=4; c.fillRect(-70,-48,140,96); c.shadowColor='transparent';
+  c.fillStyle='#6E3BB8'; c.textAlign='center'; c.font='italic 600 22px "Fraunces", Georgia, serif'; c.fillText('com carinho',0,-4); c.font='700 13px "Plus Jakarta Sans", Arial'; c.fillStyle='#b5652a'; c.fillText('SUBLIMA SUBLIME',0,24); c.restore();
+  c.restore();
+}
+S.renderMug = (art, o={}) => {
+  const tex=mk(2,2), mugC=mk(MW,MH), out=mk(MW,MH), c=out.getContext('2d');
+  buildMugTex(tex, x=>{ const box=o.box||400, k=box/Math.max(art.width,art.height), w=art.width*k, h=art.height*k; [TEXW*.5,TEXW*1.5].forEach(cx=>x.drawImage(art,cx-w/2,M.bandH/2-h/2,w,h)); });
+  drawMug(mugC.getContext('2d'), o.hex||'#ffffff', o.rot==null?0.1:o.rot, tex);
+  if(o.kit){ drawKitBox(c); c.drawImage(mugC,150,0); }
+  else c.drawImage(mugC,70,0);
+  return out;
+};
 S.loadEngine = () => {};
 S.setAngle = v => { if(st.product==='shirt') theta=v; else rot=v; anim=null; render(); };
 S.ready = true;
