@@ -345,7 +345,22 @@ dialog::backdrop{background:rgba(20,8,28,.62);backdrop-filter:blur(4px)}
 .dlg-close svg{width:18px;height:18px}
 .grab{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.75);position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5}
 .pd-media{position:relative;aspect-ratio:16/9;max-height:34dvh;width:100%;background:var(--off-2)}
-.pd-media img{width:100%;height:100%;object-fit:cover}
+.pd-media>img{width:100%;height:100%;object-fit:cover}
+.pd-media.has-gal{aspect-ratio:auto;max-height:none;background:radial-gradient(120% 90% at 50% 30%,#fff,#F3EDE5 60%,#E8DFEC)}
+.pd-media.has-gal>img{display:none}
+.gal{display:grid;gap:10px;padding:14px 14px 12px;width:100%}
+.gal-main{position:relative;height:min(36dvh,92vw);margin:0 auto;width:100%;touch-action:pan-y}
+.gal-main img{position:absolute;inset:34px 0 0;width:100%;height:calc(100% - 34px);object-fit:contain;transition:opacity .25s;user-select:none;-webkit-user-drag:none}
+.gal-main img.fade{opacity:.25}
+.gal-tag{position:absolute;left:4px;top:4px;padding:7px 12px;border-radius:999px;background:var(--roxo);color:#fff;font:700 12px/1 var(--f-title)}
+.gal-colors{position:absolute;right:4px;bottom:2px;z-index:2;display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:var(--sh-1)}
+.gal-colors button{width:24px;height:24px;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(30,15,41,.18);transition:transform .2s}
+.gal-colors button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--coral);transform:scale(1.05)}
+.gal-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gal-thumbs button{border:1.5px solid var(--linha);background:#fff;border-radius:14px;padding:4px 4px 6px;display:grid;gap:2px;justify-items:center;font:700 11.5px/1 var(--f-title);color:var(--muted);transition:border-color .2s,transform .2s,color .2s}
+.gal-thumbs button:hover{transform:translateY(-2px)}
+.gal-thumbs button[aria-selected=true]{border-color:var(--coral);color:var(--tinta);box-shadow:0 0 0 3px rgba(255,90,31,.14)}
+.gal-thumbs img{width:100%;aspect-ratio:1/1;object-fit:contain;max-height:12dvh}
 .pd-body{padding:22px 18px 18px}
 .pd-body h3{font-size:30px;font-weight:800;margin:10px 0 6px}
 .pd-body .sub{font-size:15px}
@@ -417,6 +432,11 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   .cl-grid .cl-video{aspect-ratio:auto;max-height:none;height:100%}
   .pd-grid{display:grid;grid-template-columns:.95fr 1.05fr}
   .pd-grid .pd-media{aspect-ratio:auto;height:100%;max-height:none}
+  .gal-main{height:auto;aspect-ratio:1/1}
+  .gal-main img{inset:0;height:100%}
+  .gal-colors{bottom:auto;top:4px}
+  .gal-thumbs img{max-height:none}
+  .pd-media.has-gal{display:flex;align-items:center}
   .pd-dialog{width:min(980px,calc(100% - 48px))}
 }
 @media (hover:none){.pcard:hover{transform:none}}
@@ -714,7 +734,24 @@ table.ptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14
   <button class="dlg-close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
   <div class="dlg-scroll">
     <div class="pd-grid">
-      <div class="pd-media"><img id="pdImg" alt=""></div>
+      <div class="pd-media" id="pdMedia">
+        <img id="pdImg" alt="">
+        <div class="gal" id="pdGal" hidden>
+          <div class="gal-main"><img id="galMain" alt=""><span class="gal-tag" id="galTag">Frente</span>
+            <div class="gal-colors" role="group" aria-label="Cor da camiseta na galeria">
+              <button type="button" data-gc="preto" style="--c:#1d1c20" aria-label="Preto"></button>
+              <button type="button" data-gc="branco" style="--c:#f6f5f1" aria-label="Branco"></button>
+              <button type="button" data-gc="cinza" style="--c:#c9cbce" aria-label="Cinza Claro"></button>
+            </div>
+          </div>
+          <div class="gal-thumbs" role="tablist" aria-label="Ângulos da camiseta">
+            <button type="button" role="tab" data-ang="frente"><img alt=""><span>Frente</span></button>
+            <button type="button" role="tab" data-ang="costas"><img alt=""><span>Costas</span></button>
+            <button type="button" role="tab" data-ang="esquerda"><img alt=""><span>Esquerda</span></button>
+            <button type="button" role="tab" data-ang="direita"><img alt=""><span>Direita</span></button>
+          </div>
+        </div>
+      </div>
       <div class="pd-body">
         <span class="chip" id="pdChip">Camiseta</span>
         <h3 id="pdTitle">Produto</h3>
@@ -975,10 +1012,42 @@ $$('dialog').forEach(d=>{
   d.addEventListener('click',e=>{ if(e.target===d || e.target.closest('[data-close]')) closeDialog(d); });
 });
 
-let pdCurrent=null;
+let pdCurrent=null, gal={ model:null, color:'preto', ang:'frente', views:null };
+function setupGallery(p){
+  const on = p.type==='shirt' && !!S.shirtViews;
+  $('#pdGal').hidden=!on; $('#pdMedia').classList.toggle('has-gal',on);
+  if(!on) return;
+  gal.model=p.id; gal.ang='frente'; gal.color=state.shirtColor; renderGallery();
+}
+function showAngle(){
+  const v=gal.views; if(!v) return;
+  const names={frente:'Frente',costas:'Costas',esquerda:'Lado esquerdo',direita:'Lado direito'};
+  const m=$('#galMain'); m.src=v[gal.ang];
+  m.alt=pdCurrent.name+' '+CONFIG.shirtColors[gal.color].name+', vista '+names[gal.ang].toLowerCase();
+  $('#galTag').textContent=names[gal.ang];
+  $$('.gal-thumbs [data-ang]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ang===gal.ang));
+}
+function renderGallery(){
+  $$('[data-gc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gc===gal.color));
+  const want=gal.model+'|'+gal.color; $('#galMain').classList.add('fade');
+  S.shirtViews(gal.model, gal.color).then(v=>{
+    if(want!==gal.model+'|'+gal.color) return;
+    gal.views=v; $$('.gal-thumbs [data-ang]').forEach(b=>{ b.querySelector('img').src=v[b.dataset.ang]; });
+    showAngle(); $('#galMain').classList.remove('fade');
+  });
+}
+$('.gal-thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-ang]'); if(!b) return; gal.ang=b.dataset.ang; showAngle(); });
+$('.gal-colors').addEventListener('click',e=>{ const b=e.target.closest('[data-gc]'); if(!b) return; gal.color=b.dataset.gc; renderGallery(); });
+/* deslizar na foto principal troca o ângulo */
+(()=>{ let x0=null; const order=['frente','direita','costas','esquerda'];
+  $('.gal-main').addEventListener('pointerdown',e=>{ if(!e.target.closest('.gal-colors')) x0=e.clientX; });
+  $('.gal-main').addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)<30) return;
+    const i=order.indexOf(gal.ang); gal.ang=order[(i+(dx<0?1:3))%4]; showAngle(); });
+})();
 function openProduct(id){
   const p=byId(id); pdCurrent=p;
   $('#pdImg').src=p.img; $('#pdImg').alt=p.alt;
+  setupGallery(p);
   $('#pdChip').textContent=p.type==='shirt'?'Feito para vestir':'Feito para sentir';
   $('#pdChip').style.cssText=p.type==='shirt'?'background:var(--coral-soft);color:var(--coral-2)':'';
   $('#pdTitle').textContent=p.name; $('#pdSub').textContent=p.desc;
@@ -998,7 +1067,7 @@ $('#pdTabs').addEventListener('click',e=>{
 });
 $('#pdStudio').addEventListener('click',()=>{
   const p=pdCurrent; closeDialog($('#dlgProduct'));
-  if(p.type==='shirt') state.shirtModel=p.id; else state.mugModel=p.id;
+  if(p.type==='shirt'){ state.shirtModel=p.id; if(gal.color!==state.shirtColor){ const sw=document.querySelector('#shirtColors [data-color='+gal.color+']'); if(sw) sw.click(); } } else state.mugModel=p.id;
   setProduct(p.type); goStudio();
 });
 $('#pdWpp').addEventListener('click',()=>openWpp(`Olá, Sublima Sublime! 👋\nTenho interesse em *${pdCurrent.name}* (a partir de ${brl(pdCurrent.price)}). Pode me tirar umas dúvidas?`));
@@ -1285,8 +1354,8 @@ const FITS = {
   babylook:  { nw:100, nd:84, sw:238, sy:190, sl:140, a:36, so:120, hw:230, ua:372, waist:198, wy:585, hem:240, hy:858 }
 };
 const COLORS = {
-  preto:  { hex:'#222126', sh:.55, hl:.85, tex:.42, tag:'#2b2a30' },
-  branco: { hex:'#f8f8f6', sh:.46, hl:.55, tex:.12, tag:'#ffffff' },
+  preto:  { hex:'#1d1d20', sh:.55, hl:.8, tex:.4, tag:'#2b2a30' },
+  branco: { hex:'#fbfbfa', sh:.42, hl:.5, tex:.1, tag:'#ffffff' },
   cinza:  { hex:'#c6c8cb', sh:.66, hl:.6, tex:.2, tag:'#d9dadc' }
 };
 
@@ -1440,26 +1509,69 @@ function buildSide(model){
 }
 
 const shirtCache = {};
-function shirtLayers(view){ const key=st.shirtModel+'|'+view; if(!shirtCache[key]) shirtCache[key] = view==='side' ? buildSide(st.shirtModel) : buildShirt(st.shirtModel, view); return shirtCache[key]; }
+function shirtLayers(view, model=st.shirtModel){ const key=model+'|'+view; if(!shirtCache[key]) shirtCache[key] = view==='side' ? buildSide(model) : buildShirt(model, view); return shirtCache[key]; }
+
+/* ---------- base fotográfica (frente e costas) ----------
+   Mapa de luz/sombra extraído de um mockup de estúdio: a cor é aplicada por
+   multiply, então dobras, costuras e ribana aparecem por cima da estampa. */
+const PHOTO = {
+  front: { src:'assets/img/mockup-camiseta-front.webp', area:'assets/img/mockup-camiseta-front-area.webp', w:945, h:1115, bodyL:212, bodyR:733, py:.36 },
+  back:  { src:'assets/img/mockup-camiseta-back.webp',  area:'assets/img/mockup-camiseta-back-area.webp',  w:939, h:1081, bodyL:201, bodyR:745, py:.31 }
+};
+const PFIT = { classica:{ sx:1, sy:1, waist:0 }, oversized:{ sx:1.12, sy:1.04, waist:0 }, babylook:{ sx:.9, sy:.95, waist:.07 } };
+const PCOL = { preto:{ hex:'#19191c', scr:.1 }, branco:{ hex:'#ffffff', scr:0 }, cinza:{ hex:'#c6c8cb', scr:.04 } };
+let photoReady = false;
+const loadImg = src => new Promise(r=>{ const i=new Image(); i.decoding='async'; i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
+const photoLoad = Promise.all(['front','back'].flatMap(v=>[ loadImg(PHOTO[v].src).then(i=>PHOTO[v].img=i), loadImg(PHOTO[v].area).then(i=>PHOTO[v].areaImg=i) ]))
+  .then(()=>{ photoReady = ['front','back'].every(v=>PHOTO[v].img && PHOTO[v].areaImg); if(photoReady){ dirty.front=dirty.back=true; kick(); } });
+const photoCache = {};
+function photoLayers(view, model){
+  const key = model+'|'+view; if(photoCache[key]) return photoCache[key];
+  const P = PHOTO[view], f = PFIT[model] || PFIT.classica, k = 920/PHOTO.front.h;
+  const hh = P.h*k*f.sy, y0 = (SH-hh)/2 - 8;
+  const warp = img => { const c=mk(SW,SH), x=c.getContext('2d');
+    for(let r=0; r<hh; r+=3){ const sy=r/(k*f.sy), t=sy/P.h, sx=f.sx*(1 - f.waist*Math.exp(-Math.pow((t-.56)/.17,2))), w=P.w*k*sx;
+      x.drawImage(img, 0, sy, P.w, 3/(k*f.sy)+.5, CX-w/2, y0+r, w, 3.4); }
+    return c; };
+  const bw = (P.bodyR-P.bodyL)*k*f.sx;
+  return photoCache[key] = { shade:warp(P.img), area:warp(P.areaImg),
+    print:{ x:CX, y:y0+P.h*P.py*k*f.sy, box:bw*.74, rx:bw*.24, ry:hh*.2 } };
+}
 
 /* arte com leve ondulação para acompanhar as dobras do tecido */
-const artCv = mk(SW,SH), warpCv = mk(SW,SH);
+const artCv = mk(SW,SH), warpCv = mk(SW,SH), tmpA = mk(SW,SH), tmpB = mk(SW,SH);
 function warpArt(L){
   const p = L.print, a = artCv.getContext('2d'), w = warpCv.getContext('2d');
   a.clearRect(0,0,SW,SH); w.clearRect(0,0,SW,SH);
   const cx = p.x + st.art.x/100*p.rx, cy = p.y - st.art.y/100*p.ry;
   S.drawArt(a, cx, cy, p.box);
   const r = p.box*st.art.scale*0.75, x0 = Math.max(0, Math.floor((cx-r)/4)*4), x1 = Math.min(SW, cx+r);
-  for(let x=x0; x<x1; x+=4){ const dy = 3.2*Math.sin((x-CX)/58) + 1.6*Math.sin((x-CX)/19+1.3); w.drawImage(artCv, x, 0, 4, SH, x, dy, 4, SH); }
+  for(let x=x0; x<x1; x+=4){ const dy = 2.4*Math.sin((x-CX)/58) + 1.2*Math.sin((x-CX)/19+1.3); w.drawImage(artCv, x, 0, 4, SH, x, dy, 4, SH); }
   return warpCv;
 }
-function composeShirt(view, cv){
-  const L = shirtLayers(view), c = cv.getContext('2d'), col = COLORS[st.shirtColor] || COLORS.preto;
+const artOn = view => view==='front' ? st.side!=='verso' : view==='back' ? st.side!=='frente' : false;
+function composePhoto(view, cv, o){
+  const L = photoLayers(view, o.model), col = PCOL[o.color] || PCOL.preto, c = cv.getContext('2d'), t = tmpA.getContext('2d');
+  c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
+  c.save(); c.shadowColor='rgba(30,15,41,.26)'; c.shadowBlur=44; c.shadowOffsetX=OFF; c.shadowOffsetY=26; c.drawImage(L.shade,-OFF,0); c.restore();
+  t.globalCompositeOperation='source-over'; t.globalAlpha=1; t.clearRect(0,0,SW,SH); t.fillStyle=col.hex; t.fillRect(0,0,SW,SH);
+  if(o.art && artOn(view) && st.art.img){
+    const b = tmpB.getContext('2d'); b.globalCompositeOperation='source-over'; b.clearRect(0,0,SW,SH);
+    b.drawImage(warpArt(L),0,0); b.globalCompositeOperation='destination-in'; b.drawImage(L.area,0,0);
+    t.drawImage(tmpB,0,0);
+  }
+  t.globalCompositeOperation='multiply'; t.drawImage(L.shade,0,0);
+  if(col.scr){ t.globalCompositeOperation='screen'; t.globalAlpha=col.scr; t.drawImage(L.shade,0,0); t.globalAlpha=1; }
+  t.globalCompositeOperation='destination-in'; t.drawImage(L.shade,0,0);
+  t.globalCompositeOperation='source-over';
+  c.drawImage(tmpA,0,0);
+}
+function composeShirt(view, cv, o){
+  const L = shirtLayers(view, o.model), c = cv.getContext('2d'), col = COLORS[o.color] || COLORS.preto;
   c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.clearRect(0,0,SW,SH);
   c.drawImage(L.drop,0,0);
   c.fillStyle=col.hex; c.fill(L.outline);
-  const on = view==='front' ? st.side!=='verso' : view==='back' ? st.side!=='frente' : false;
-  if(on && L.print && st.art.img){ c.save(); c.clip(L.panel); c.globalAlpha=.97; c.drawImage(warpArt(L),0,0); c.restore(); }
+  if(o.art && artOn(view) && L.print && st.art.img){ c.save(); c.clip(L.panel); c.globalAlpha=.97; c.drawImage(warpArt(L),0,0); c.restore(); }
   c.save(); c.clip(L.outline);
   c.globalCompositeOperation='overlay'; c.globalAlpha=col.tex; c.fillStyle=knitPat(c); c.fillRect(0,0,SW,SH);
   c.globalCompositeOperation='multiply'; c.globalAlpha=col.sh; c.drawImage(L.sh,0,0);
@@ -1467,6 +1579,19 @@ function composeShirt(view, cv){
   c.restore();
   c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.drawImage(L.det,0,0);
 }
+function composeView(view, cv, o = { model:st.shirtModel, color:st.shirtColor, art:true }){
+  if(view!=='side' && photoReady) composePhoto(view, cv, o); else composeShirt(view, cv, o);
+}
+/* galeria de ângulos (modal dos produtos) */
+S.shirtViews = (model, color) => photoLoad.then(() => {
+  const out = {}, o = { model, color, art:false };
+  for(const [name, view, mirror] of [['frente','front',false],['costas','back',false],['esquerda','side',true],['direita','side',false]]){
+    const c = mk(SW,SH); composeView(view, c, o);
+    if(mirror){ const m = mk(SW,SH), x = m.getContext('2d'); x.translate(SW,0); x.scale(-1,1); x.drawImage(c,0,0); out[name]=m.toDataURL('image/webp',.9); }
+    else out[name] = c.toDataURL('image/webp',.9);
+  }
+  return out;
+});
 
 /* =========================================================
    CANECA 325 ml · mapeamento cilíndrico da arte
@@ -1516,14 +1641,14 @@ function drawMug(c, hex, rot, tex){
     }
   }
   g=c.createLinearGradient(cx-R,0,cx+R,0);
-  [[0,.5],[.06,.28],[.18,.08],[.34,0],[.62,0],[.8,.1],[.93,.32],[1,.5]].forEach(([o,v])=>g.addColorStop(o,`rgba(0,0,0,${v})`));
+  [[0,.36],[.06,.18],[.18,.04],[.34,0],[.62,0],[.8,.07],[.93,.22],[1,.38]].forEach(([o,v])=>g.addColorStop(o,`rgba(0,0,0,${v})`));
   c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
   g=c.createLinearGradient(0,bot-70,0,bot+b); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.28)'); c.fillStyle=g; c.fillRect(cx-R,bot-70,2*R,140);
   g=c.createLinearGradient(0,top,0,top+b+40); g.addColorStop(0,'rgba(0,0,0,.12)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(cx-R,top,2*R,b+60);
   c.globalCompositeOperation='screen';
   const spec = lum(hex) > .8 ? .85 : 1;
   g=c.createLinearGradient(cx-R,0,cx+R,0);
-  [[0,0],[.12,.08*spec],[.2,.55*spec],[.235,.85*spec],[.27,.2*spec],[.36,.06],[.85,0],[.93,.22],[.975,.05],[1,0]].forEach(([o,v])=>g.addColorStop(o,`rgba(255,255,255,${v})`));
+  [[0,0],[.1,.1*spec],[.19,.4*spec],[.25,.52*spec],[.33,.2*spec],[.5,.04],[.82,0],[.92,.16],[.97,.05],[1,0]].forEach(([o,v])=>g.addColorStop(o,`rgba(255,255,255,${v})`));
   c.fillStyle=g; c.fillRect(cx-R,top-b,2*R,bot-top+3*b);
   c.restore();
 
@@ -1567,7 +1692,7 @@ function render(){
   if(shirt){
     const q = Math.round(theta/90), k = ((q%4)+4)%4, o = theta - q*90;
     const view = ['front','side','back','side'][k];
-    if(dirty[view]){ composeShirt(view, cv[view]); dirty[view]=false; }
+    if(dirty[view]){ composeView(view, cv[view]); dirty[view]=false; }
     if(view!==curView || k===3 || k===1){ ['front','side','back','mug'].forEach(n=>cv[n].style.display = n===view ? 'block' : 'none'); curView=view; }
     cv.side.style.transform = k===3 ? 'scaleX(-1)' : '';
     turn.style.transform = `rotateY(${(o*1.1).toFixed(2)}deg)`;

@@ -7,6 +7,7 @@ Site de página única (`index.html`) com estúdio de mockup fotorrealista (Canv
 ```
 index.html            → site completo (HTML + CSS + JS)
 assets/img/*.webp     → fotos dos produtos e coleções (recortadas de /referencias)
+assets/img/mockup-camiseta-*.webp → mapas de luz/sombra e área de estampa da camiseta (frente e costas)
 assets/video/*.mp4    → vídeos em loop das coleções (silenciosos; o de "Sua Ideia" é gerado pelo próprio estúdio)
 referencias/          → prints de referência (não são usados pelo site)
 ```
